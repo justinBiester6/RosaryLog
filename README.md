@@ -15,6 +15,7 @@ It runs as a [Claude artifact](https://claude.ai): a static page whose entries a
 - **Map**: towns sized by how often you prayed there, travel routes, and the churches where you went to Mass. Towns are added by tapping the map.
 - **Places and churches**: rename or merge places across every entry; keep a list of churches; set a usual Mass church that changes over time (say, a campus parish in term and a home parish in summer) without rewriting past entries.
 - **Copy as text**: the whole log back in a compact one-line-per-day format.
+- **Back up and import**: download a JSON backup or a CSV for spreadsheets; import a backup, or paste lines written in the one-line format (`9/1: sorrowful, 11:30-45 pm, chapel (adoration), focus 4/5, stress 1/5, mass 5:15 pm`) and check a preview before anything is added. Imports can be undone.
 
 ## Privacy
 
@@ -30,13 +31,15 @@ js/state.js       database state, place and church lookups
 js/app.js         header, calendar, insights, entry list, log form, loading
 js/map.js         map, place and church editors, usual Mass church
 js/charts.js      prayer clock, focus-by-stress grid
+js/io.js          backup, restore, and the one-line parser
 js/pray.js        guided prayer
 js/prayers.js     prayer texts, mysteries, Scripture, fruits
 data/states.json  projected U.S. state outlines for the map
+tests/            parser tests (node --test tests/*.test.mjs)
 tools/            script that builds data/states.json
 ```
 
-No build step: plain ES modules.
+No build step: plain ES modules. Tests: `npm test` (Node 18+).
 
 ## Running locally
 

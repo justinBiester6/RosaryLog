@@ -7,6 +7,7 @@ import { st, list, onChange, changed, cityOf, cityName, churchOf, defaultFor } f
 import { renderMap, bindMap, loadGeo } from './map.js';
 import { initPray } from './pray.js';
 import { renderClock, renderStress } from './charts.js';
+import { initIO } from './io.js';
 
 let showAll = false, editing = null, touchedM = false;
 
@@ -247,6 +248,7 @@ $('copy').addEventListener('click', async () => {
 bindToast();
 bindMap();
 initPray(open);
+initIO();
 onChange(render);
 render();
 loadGeo();

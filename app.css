@@ -210,3 +210,16 @@ body.praying{overflow:hidden}
 .sg-c b{font-size:14px;color:#fff;position:relative;z-index:1;font-weight:700}
 .sg-y,.sg-x{font-size:14px;color:var(--mut);display:grid;place-items:center}
 .sg-ax{font-size:14px;color:var(--mut);max-width:420px;padding-left:2em;text-align:center;margin-top:4px}
+
+/* import */
+.imp-in{padding:22px}
+.imp-in h2{margin-bottom:10px}
+.imp-in code{font-size:13px;overflow-wrap:anywhere}
+.imp-in textarea{font:14px/1.5 ui-monospace,Menlo,monospace}
+#imp-prev{margin:12px 0}
+.imp-t{font-size:14px}
+.imp-t td{padding:6px 8px}
+.imp-t tr.dup{opacity:.5}
+.imp-t tr.bad td,p.bad{color:var(--rose)}
+.fg>[data-wide]{grid-column:span 2}
+@media(max-width:520px){.fg>[data-wide]{grid-column:1/-1}}

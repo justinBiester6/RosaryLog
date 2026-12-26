@@ -107,6 +107,9 @@
       <option value="seven sorrows">Seven Sorrows</option>
     </select>
     <button class="btn ghost" id="copy" type="button">Copy as text</button>
+    <button class="btn ghost" id="dl-json" type="button" hidden>Back up (JSON)</button>
+    <button class="btn ghost" id="dl-csv" type="button" hidden>Spreadsheet (CSV)</button>
+    <button class="btn ghost" id="imp-open" type="button">Import</button>
   </div>
   <table class="stack">
     <thead><tr><th>Date</th><th>Mysteries</th><th>Time</th><th>Place</th><th>Focus</th><th>Stress</th><th>Mass</th><th></th></tr></thead>
@@ -128,7 +131,7 @@
   <fieldset><legend>Mysteries</legend><div class="chips" id="mchips"></div></fieldset>
   <div class="fg">
     <label class="f">Times through<input id="f-rounds" type="number" min="1" max="9" value="1"></label>
-    <label class="f" style="grid-column:span 2">Place<input id="f-place" list="places" autocomplete="off"></label>
+    <label class="f" data-wide>Place<input id="f-place" list="places" autocomplete="off"></label>
   </div>
   <datalist id="places"></datalist>
   <div class="fg">
@@ -140,7 +143,7 @@
   <fieldset><legend>Stress</legend><div class="chips" id="stchips"></div></fieldset>
   <div class="fg">
     <label class="f">Mass that day<input id="f-mass" type="time"></label>
-    <label class="f" style="grid-column:span 2"><span id="mpl">Mass church</span><input id="f-mplace" list="churches"></label>
+    <label class="f" data-wide><span id="mpl">Mass church</span><input id="f-mplace" list="churches"></label>
   </div>
   <div class="fg">
     <label class="chk"><input id="f-conf" type="checkbox"> Went to confession</label>
@@ -190,6 +193,20 @@
     </div>
   </div>
 </section>
+
+<dialog id="imp" aria-labelledby="imp-h">
+  <div class="imp-in">
+    <h2 id="imp-h">Import entries</h2>
+    <p class="mut">Paste lines written one rosary per line, like <code>9/1: sorrowful, 11:30-45 pm, chapel (adoration), focus 4/5, stress 1/5, mass 5:15 pm</code>. Headings and blank lines are skipped. Or choose a backup file.</p>
+    <div class="fg">
+      <label class="f" data-wide>Lines to import<textarea id="imp-txt" rows="6" spellcheck="false"></textarea></label>
+      <label class="f">Year, when a line has none<input id="imp-year" type="number" min="2000" max="2100"></label>
+    </div>
+    <label class="f">Or a backup file<input id="imp-file" type="file" accept=".json,application/json"></label>
+    <div id="imp-prev"></div>
+    <div class="act"><span></span><div><button class="btn ghost" id="imp-cancel" type="button">Cancel</button><button class="btn" id="imp-go" type="button" disabled>Add entries</button></div></div>
+  </div>
+</dialog>
 
 <div id="toast" hidden><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
 
