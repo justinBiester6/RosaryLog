@@ -82,6 +82,7 @@ function render() {
     }
   }
   cal.innerHTML = h;
+  rove(cal.querySelector(`[data-day="${calFocus}"],[data-new="${calFocus}"]`) || [...cal.querySelectorAll('button')].pop());
   const cw = $('calwrap'); cw.scrollLeft = cw.scrollWidth;
   $('calh').textContent = days === span ? `Every day since ${niceShort(first)}` : `${days} of ${span} days since ${niceShort(first)}`;
   const cnt = {};
@@ -240,6 +241,30 @@ $('del').addEventListener('click', async () => {
     toast(`Deleted ${nice(d.date)}`, async () => { await st.db.doc('entries/' + id).set(d); st.E[id] = d; changed(); });
   } catch (x) { $('err').textContent = "Couldn't delete: " + (x?.message || x); }
 });
+
+/* ---------- calendar keyboard: one tab stop, arrows move by day (up/down) and week (left/right) ---------- */
+let calFocus = null;
+const dayOfBead = b => b.dataset.day || b.dataset.new;
+function rove(b) {
+  if (!b) return;
+  $('cal').querySelectorAll('button').forEach(x => x.tabIndex = x === b ? 0 : -1);
+  calFocus = dayOfBead(b);
+}
+$('cal').addEventListener('keydown', ev => {
+  const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[ev.key];
+  const bs = [...$('cal').querySelectorAll('button')];
+  let t;
+  if (ev.key === 'Home') t = bs[0];
+  else if (ev.key === 'End') t = bs.at(-1);
+  else if (step && ev.target.matches('button')) {
+    const want = iso(addDays(parse(dayOfBead(ev.target)), step));
+    t = bs.find(b => dayOfBead(b) === want);
+  }
+  if (!t && !step && ev.key !== 'Home' && ev.key !== 'End') return;
+  ev.preventDefault();
+  if (t) { rove(t); t.focus(); }
+});
+$('cal').addEventListener('focusin', ev => { if (ev.target.matches('button')) rove(ev.target); });
 
 /* ---------- page events ---------- */
 document.addEventListener('click', ev => {

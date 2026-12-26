@@ -22,14 +22,14 @@
     <div class="hacts"><button class="btn ghost" id="pray-btn" type="button">Pray the rosary</button><button class="btn" id="add" type="button">Log today's rosary</button></div>
   </div>
   <div class="figs" id="figs"></div>
-  <p id="status"></p>
+  <p id="status" role="status"></p>
   <p id="empty" hidden>Nothing logged yet. Pray, then tap “Log today's rosary”.</p>
 </div></header>
 
 <section class="band"><div class="wrap">
   <h2 id="calh">Every day, one bead</h2>
   <p class="mut">Each bead is a day, coloured by the mysteries prayed. Tap one to see the day; a ring marks a novena day.</p>
-  <div class="scroll" id="calwrap"><div class="strip" id="cal"></div></div>
+  <div class="scroll" id="calwrap"><div class="strip" id="cal" role="group" aria-label="Days, one bead each. Arrow keys move by day and week."></div></div>
   <div class="keys" id="keys"></div>
   <div class="devs">
     <h3 id="devh">Novenas and devotions</h3>
@@ -234,7 +234,7 @@
   </div>
 </dialog>
 
-<div id="toast" hidden><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
 
 <script type="module" src="js/app.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
