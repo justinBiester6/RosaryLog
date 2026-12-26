@@ -258,3 +258,9 @@ body.praying{overflow:hidden}
 .dc-e dd{margin:0;overflow-wrap:anywhere}
 .btn.sm{min-height:36px;padding:0 14px}
 #today .feast{display:block;font-size:16px;color:#ffd6e0;margin-top:4px}
+
+/* footer */
+.foot{border-top:1px solid var(--line)}
+.foot .seg{margin-top:0}
+.foot p{font-size:14px;margin-top:8px}
+.p-feast{color:var(--rose-t);font-weight:600;margin-bottom:6px}

@@ -15,6 +15,7 @@ It runs as a [Claude artifact](https://claude.ai): a static page whose entries a
 - **Insights**: average focus by time of day, setting and place, and week by week.
 - **Map**: towns sized by how often you prayed there, travel routes, and the churches where you went to Mass. Towns are added by tapping the map.
 - **Places and churches**: rename or merge places across every entry; keep a list of churches; set a usual Mass church that changes over time (say, a campus parish in term and a home parish in summer) without rewriting past entries.
+- **Theme**: Auto (follows the system), Light or Dark, chosen at the foot of the page and kept on that device.
 - **Copy as text**: the whole log back in a compact one-line-per-day format.
 - **Back up and import**: download a JSON backup or a CSV for spreadsheets; import a backup, or paste lines written in the one-line format (`9/1: sorrowful, 11:30-45 pm, chapel (adoration), focus 4/5, stress 1/5, mass 5:15 pm`) and check a preview before anything is added. Imports can be undone.
 

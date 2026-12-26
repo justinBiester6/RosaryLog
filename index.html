@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 
+<script>try{const t=localStorage.getItem("rosary-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -191,6 +192,7 @@
     <svg id="p-svg" viewBox="0 0 400 560" role="img" aria-label="Rosary: tap to move to the next bead"></svg>
     <div class="p-panel">
       <div id="p-setup">
+        <p class="p-feast" id="p-feast" hidden></p>
         <p class="p-intro">Choose the mysteries, then tap the rosary or press space to move from bead to bead.</p>
         <fieldset><legend>Mysteries</legend><div class="chips" id="p-sets"></div></fieldset>
         <label class="f">Intention, if you like<input id="p-intent" autocomplete="off"></label>
@@ -233,6 +235,11 @@
     <div class="act"><span></span><div><button class="btn ghost" id="imp-cancel" type="button">Cancel</button><button class="btn" id="imp-go" type="button" disabled>Add entries</button></div></div>
   </div>
 </dialog>
+
+<footer class="band foot"><div class="wrap">
+  <div class="seg" role="group" aria-label="Theme"><button type="button" data-theme-set="" aria-pressed="true">Auto</button><button type="button" data-theme-set="light" aria-pressed="false">Light</button><button type="button" data-theme-set="dark" aria-pressed="false">Dark</button></div>
+  <p class="mut">Prayer texts are traditional and in the public domain. Feast days follow the General Roman Calendar as kept in the United States.</p>
+</div></footer>
 
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
 

@@ -283,6 +283,15 @@ $('copy').addEventListener('click', async () => {
   catch { $('out').value = txt; $('out').hidden = false; $('out').focus(); $('out').select(); toast('Copy was blocked: select the text below'); }
 });
 
+/* theme: auto follows the system; the choice is kept on this device only */
+function setTheme(t) {
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
+  try { t ? localStorage.setItem('rosary-theme', t) : localStorage.removeItem('rosary-theme'); } catch { /* storage blocked: applies for this visit */ }
+}
+setTheme(document.documentElement.dataset.theme || '');
+document.querySelector('.foot .seg').addEventListener('click', ev => { const b = ev.target.closest('[data-theme-set]'); if (b) setTheme(b.dataset.themeSet); });
+
 bindToast();
 bindMap();
 initPray(open);

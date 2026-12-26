@@ -2,6 +2,7 @@
 // mysteries, Scripture and fruits, timed, then handed to the log form.
 
 import { $, iso, addDays, hm, M, ORDER, mcolor, suggest } from './util.js';
+import { feast } from './feasts.js';
 import { PRAYERS, MYSTERIES, ORDINAL } from './prayers.js';
 
 const KEY = 'rosary-pray';
@@ -156,7 +157,9 @@ function clearSaved() { try { sessionStorage.removeItem(KEY); } catch { /* fine 
 function setup() {
   run = null; layoutFor = null; clearInterval(tick); tick = null;
   $('p-setup').hidden = false; $('p-run').hidden = true; $('p-end').hidden = true;
-  const sug = suggest(new Date());
+  const sug = suggest(new Date()), fe = feast(iso(new Date()));
+  $('p-feast').hidden = !fe;
+  if (fe) $('p-feast').textContent = `Today: ${fe.name}${fe.kind ? ` · ${fe.kind}` : ''}`;
   $('p-sets').innerHTML = ORDER.map(s => `<label><input type="checkbox" id="ps-${s.replace(' ', '')}" value="${s}"${s === sug ? ' checked' : ''}><span><i style="--c:${M[s][1]}"></i>${M[s][0]}</span></label>`).join('');
   const r = saved();
   $('p-resume').hidden = !(r && r.step < build(r.sets, r.opts).length);

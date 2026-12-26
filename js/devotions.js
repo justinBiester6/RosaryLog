@@ -53,7 +53,8 @@ export function bindDevotions() {
     if (!b || !st.db) return;
     const d = all()[+b.dataset.dvx], prev = stored();
     await save(prev.filter(x => !(x.name === d.name && x.start === d.start)));
-    toast(`Removed ${d.name}`, () => save(prev));
+    const tagged = list().some(e => e.devotion === d.name);
+    toast(tagged ? `Removed ${d.name}; days already tagged keep their tag` : `Removed ${d.name}`, () => save(prev));
   });
   $('dev-add').addEventListener('click', async () => {
     const name = $('dev-name').value.trim(), start = $('dev-start').value, n = Math.round(+$('dev-days').value);
