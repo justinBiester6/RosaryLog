@@ -28,9 +28,22 @@
 
 <section class="band"><div class="wrap">
   <h2 id="calh">Every day, one bead</h2>
-  <p class="mut">Each bead is a day, coloured by the mysteries prayed. Tap one to see or edit it.</p>
+  <p class="mut">Each bead is a day, coloured by the mysteries prayed. Tap one to see the day; a ring marks a novena day.</p>
   <div class="scroll" id="calwrap"><div class="strip" id="cal"></div></div>
   <div class="keys" id="keys"></div>
+  <div class="devs">
+    <h3 id="devh">Novenas and devotions</h3>
+    <ul class="devlist" id="devlist"></ul>
+    <details id="devnew"><summary>Start a novena or devotion</summary>
+      <div class="fg">
+        <label class="f" data-wide>Name<input id="dev-name" placeholder="e.g. Novena to the Holy Spirit" autocomplete="off"></label>
+        <label class="f">First day<input id="dev-start" type="date"></label>
+        <label class="f">Days<input id="dev-days" type="number" min="1" max="366" value="9"></label>
+      </div>
+      <p id="dev-err" class="err" role="alert"></p>
+      <button class="btn" id="dev-add" type="button">Start</button>
+    </details>
+  </div>
 </div></section>
 
 <section class="band when"><div class="wrap two">
@@ -119,6 +132,18 @@
   <textarea id="out" readonly hidden aria-label="Log as text"></textarea>
 </div></section>
 
+<dialog id="day" aria-labelledby="dc-h">
+<div class="dc">
+  <div class="dc-top">
+    <button class="p-x dc-nav" id="dc-prev" type="button" aria-label="Previous day">‹</button>
+    <div><h2 id="dc-h"></h2><p class="dc-sub" id="dc-sub"></p></div>
+    <button class="p-x dc-nav" id="dc-next" type="button" aria-label="Next day">›</button>
+  </div>
+  <div id="dc-body" aria-live="polite"></div>
+  <div class="act"><button class="btn ghost" id="dc-close" type="button">Close</button><button class="btn" id="dc-add" type="button">Log a rosary for this day</button></div>
+</div>
+</dialog>
+
 <dialog id="dlg">
 <form id="frm" method="dialog">
   <h2 id="fh">Log a rosary</h2>
@@ -149,6 +174,7 @@
     <label class="chk"><input id="f-conf" type="checkbox"> Went to confession</label>
     <label class="f">Confessor<input id="f-priest"></label>
   </div>
+  <label class="f" hidden>Part of<select id="f-dev"></select></label>
   <label class="f" style="margin-bottom:14px">Notes<textarea id="f-note" rows="2"></textarea></label>
   <p id="err"></p>
   <div class="act">

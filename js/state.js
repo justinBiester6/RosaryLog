@@ -10,6 +10,7 @@ export const st = {
   ready: false,
   places: { map: {}, cities: {}, routes: {} }, // meta/places
   settings: { defaults: [], churches: [] },     // meta/settings
+  devotions: [],                                // meta/devotions
 };
 
 const hooks = new Set();

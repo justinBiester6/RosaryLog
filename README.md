@@ -7,8 +7,9 @@ It runs as a [Claude artifact](https://claude.ai): a static page whose entries a
 ## Features
 
 - **Pray the rosary**: a drawn rosary you move through bead by bead (tap, or the space and arrow keys), with each mystery's Scripture passage and fruit, the traditional prayers, an optional intention, and a timer. When you finish, the log form opens already filled in. Also opens at `#pray`.
-- **Bead calendar**: one bead per day, coloured by the mysteries prayed; tap to view or edit.
-- **Today**: the liturgical season and the traditional mysteries for the day (Sundays follow the season).
+- **Bead calendar**: one bead per day, coloured by the mysteries prayed. Tap a bead for the day card: what you prayed, the day's feast, any novena, with Edit and Add, and the arrow keys to step through days.
+- **Today**: the liturgical season, the day's solemnity, feast or Marian memorial (General Roman Calendar, US dates for Epiphany and Corpus Christi), and the traditional mysteries for the day (Sundays follow the season).
+- **Novenas and devotions**: start one with a name, first day and length (nine days by default); the log form offers to tag each day, and a row of dots shows the days kept.
 - **Log form**: mysteries, start and finish, place, adoration, group, which mysteries you led, focus and stress, Mass, confession, notes. A rosary prayed after midnight counts for the day before.
 - **When you pray**: a 24-hour clock with an arc for every rosary (oldest at the centre), hours shaded by how often you start in them, and Mass times around the rim; plus a focus-by-stress grid.
 - **Insights**: average focus by time of day, setting and place, and week by week.
@@ -19,7 +20,7 @@ It runs as a [Claude artifact](https://claude.ai): a static page whose entries a
 
 ## Privacy
 
-This repository holds only code. Entries, places, towns and churches are stored per user in the artifact database (`entries/*`, `meta/places`, `meta/settings`), with rules that let only the owner read or write them. Never commit an export of your log here.
+This repository holds only code. Entries, places, towns and churches are stored per user in the artifact database (`entries/*`, `meta/places`, `meta/settings`, `meta/devotions`), with rules that let only the owner read or write them. Never commit an export of your log here.
 
 ## Layout
 

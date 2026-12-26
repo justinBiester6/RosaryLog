@@ -8,6 +8,9 @@ import { renderMap, bindMap, loadGeo } from './map.js';
 import { initPray } from './pray.js';
 import { renderClock, renderStress } from './charts.js';
 import { initIO } from './io.js';
+import { feast } from './feasts.js';
+import { initDay, openDay } from './day.js';
+import { renderDevotions, bindDevotions, activeOn, dayOf, fillSelect } from './devotions.js';
 
 let showAll = false, editing = null, touchedM = false;
 
@@ -31,7 +34,9 @@ function render() {
   const L = list(), now = new Date(), td = iso(now), byDate = {};
   L.forEach(e => (byDate[e.date] ??= []).push(e));
   const sug = suggest(now);
-  $('today').innerHTML = `${esc(now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }))} · ${esc(season(now))} · <b>${esc(M[sug][0])} mysteries</b> today`;
+  const fe = feast(td), dv = activeOn(td).map(d => `${d.name}, day ${dayOf(d, td)} of ${d.days}`);
+  $('today').innerHTML = `${esc(now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }))} · ${esc(season(now))} · <b>${esc(M[sug][0])} mysteries</b> today`
+    + [fe && fe.name + (fe.kind ? ` · ${fe.kind}` : ''), ...dv].filter(Boolean).map(x => `<span class="feast">${esc(x)}</span>`).join('');
   $('add').textContent = byDate[td] ? 'Log another rosary' : "Log today's rosary";
   $('empty').hidden = !(st.ready && !L.length);
   for (const id of ['figs', 'cal', 'keys', 'bytime', 'byset', 'byplace', 'weeks', 'wl']) if (!L.length) $(id).innerHTML = '';
@@ -39,6 +44,7 @@ function render() {
   table();
   renderClock(L);
   renderStress(L);
+  renderDevotions();
   if (!L.length) return;
 
   /* figures */
@@ -69,9 +75,10 @@ function render() {
       if (ds > td) { h += `<span class="bead fut" style="${pos}"></span>`; continue; }
       if (es) {
         const ms = [...new Set(es.flatMap(e => e.mysteries || []))], nov = es.some(e => e.devotion);
-        h += `<button class="bead${nov ? ' nov' : ''}" type="button" data-id="${esc(es[0].id)}" style="${pos};--c:${fill(ms)}" title="${esc(nice(ds) + ': ' + es.map(mname).join(' + '))}" aria-label="${esc(nice(ds) + ', ' + es.map(mname).join(' and '))}"></button>`;
+        const fe = feast(ds), ft = fe ? ` · ${fe.name}` : '';
+        h += `<button class="bead${nov ? ' nov' : ''}" type="button" data-day="${ds}" style="${pos};--c:${fill(ms)}" title="${esc(nice(ds) + ': ' + es.map(mname).join(' + ') + ft)}" aria-label="${esc(nice(ds) + ', ' + es.map(mname).join(' and ') + ft)}"></button>`;
       } else if (ds === td) h += `<button class="bead today" type="button" data-new="${ds}" style="${pos}" aria-label="Log today">+</button>`;
-      else h += `<button class="bead none" type="button" data-new="${ds}" style="${pos}" title="${esc(nice(ds))}: no entry" aria-label="${esc(nice(ds))}, no entry"></button>`;
+      else h += `<button class="bead none" type="button" data-day="${ds}" style="${pos}" title="${esc(nice(ds))}: no entry" aria-label="${esc(nice(ds))}, no entry"></button>`;
     }
   }
   cal.innerHTML = h;
@@ -187,9 +194,14 @@ export function open(id, date, preset) {
     }
   }
   setMpl();
+  fillSelect($('f-dev'), $('f-date').value, e ? e.devotion || '' : null, !e);
   $('dlg').showModal();
 }
-$('f-date').addEventListener('change', () => { if (!editing && !touchedM && $('f-date').value) setM([suggest(parse($('f-date').value))]); setMpl(); });
+$('f-date').addEventListener('change', () => {
+  if (!editing && !touchedM && $('f-date').value) setM([suggest(parse($('f-date').value))]);
+  setMpl();
+  if ($('f-date').value) fillSelect($('f-dev'), $('f-date').value, editing ? $('f-dev').value : null, !editing);
+});
 $('mchips').addEventListener('change', () => touchedM = true);
 $('f-start').addEventListener('change', () => {
   if (editing) return;
@@ -210,7 +222,7 @@ $('frm').addEventListener('submit', async ev => {
     focus: +fo.value, stress: +sr.value, mass: $('f-mass').value || null, massPlace: $('f-mplace').value.trim(), note: $('f-note').value.trim(),
     confession: $('f-conf').checked ? { date, priest: $('f-priest').value.trim() } : null, created: old?.created || new Date().toISOString(),
   };
-  if (old?.devotion) d.devotion = old.devotion;
+  if ($('f-dev').value) d.devotion = $('f-dev').value;
   const id = editing || `${date}-${Date.now().toString(36)}`;
   try {
     await st.db.doc('entries/' + id).set(d);
@@ -231,9 +243,10 @@ $('del').addEventListener('click', async () => {
 
 /* ---------- page events ---------- */
 document.addEventListener('click', ev => {
-  const b = ev.target.closest('[data-id],[data-new]');
+  const b = ev.target.closest('[data-id],[data-new],[data-day]');
   if (!b || b.closest('dialog')) return;
-  if (b.dataset.id) open(b.dataset.id); else open(null, b.dataset.new);
+  if (b.dataset.day) openDay(b.dataset.day);
+  else if (b.dataset.id) open(b.dataset.id); else open(null, b.dataset.new);
 });
 $('add').addEventListener('click', () => open());
 $('q').addEventListener('input', table);
@@ -249,6 +262,8 @@ bindToast();
 bindMap();
 initPray(open);
 initIO();
+initDay(open, mname);
+bindDevotions();
 onChange(render);
 render();
 loadGeo();
@@ -262,6 +277,10 @@ loadGeo();
     if (!x.exists) return;
     const d = x.data();
     st.settings = { defaults: (d.defaults || []).map(p => ({ ...p })), churches: (d.churches || []).map(c => ({ ...c, aliases: [...(c.aliases || [])] })) };
+    changed();
+  }, () => {});
+  st.db.doc('meta/devotions').onSnapshot(x => {
+    st.devotions = x.exists ? (x.data().list || []).map(d => ({ ...d })) : [];
     changed();
   }, () => {});
   st.db.doc('meta/places').onSnapshot(x => {

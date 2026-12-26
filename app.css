@@ -223,3 +223,38 @@ body.praying{overflow:hidden}
 .imp-t tr.bad td,p.bad{color:var(--rose)}
 .fg>[data-wide]{grid-column:span 2}
 @media(max-width:520px){.fg>[data-wide]{grid-column:1/-1}}
+
+/* novenas and devotions */
+.devs{margin-top:26px}
+.devs h3{font-size:18px;margin-bottom:10px}
+.devlist{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:14px}
+.dv-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.dv-dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dv-d{width:16px;height:16px;border-radius:50%;border:2px solid var(--rose)}
+.dv-d.on{background:var(--rose)}
+.dv-d.miss{border-color:var(--line)}
+.dv-d.now{border-style:dashed}
+.dv-d.fut{border-color:var(--line);border-style:dotted}
+.lk{background:none;border:0;padding:4px 0;color:var(--rose);font-weight:600;text-decoration:underline;min-height:32px}
+#devnew summary{cursor:pointer;font-weight:600;min-height:32px}
+#devnew .fg{margin-top:10px}
+.err{color:var(--rose);font-weight:600;margin:4px 0}
+.err:empty{display:none}
+
+/* day card */
+.dc{padding:20px clamp(16px,4vw,28px)}
+.dc-top{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;text-align:center;margin-bottom:14px}
+.dc-top h2{font-size:clamp(20px,4vw,26px)}
+.dc-nav{padding:0 14px;font-size:22px;line-height:1}
+.dc-nav:disabled{opacity:.3}
+.dc-sub{display:flex;flex-direction:column;gap:2px;color:var(--rose);font-weight:600;margin-top:4px}
+.dc-sub:empty{display:none}
+.dc-e{border-top:1px solid var(--line);padding:14px 0}
+.dc-e h3{font-size:18px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.dc-e .dots{display:inline-flex;gap:3px}
+.dc-e .dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--c)}
+.dc-e dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0 0 10px}
+.dc-e dt{color:var(--mut)}
+.dc-e dd{margin:0;overflow-wrap:anywhere}
+.btn.sm{min-height:36px;padding:0 14px}
+#today .feast{display:block;font-size:16px;color:#ffd6e0;margin-top:4px}
