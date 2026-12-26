@@ -19,7 +19,7 @@
       <h1>Rosary log</h1>
       <p id="today">Loading your log…</p>
     </div>
-    <button class="btn" id="add" type="button">Log today's rosary</button>
+    <div class="hacts"><button class="btn ghost" id="pray-btn" type="button">Pray the rosary</button><button class="btn" id="add" type="button">Log today's rosary</button></div>
   </div>
   <div class="figs" id="figs"></div>
   <p id="status"></p>
@@ -140,6 +140,42 @@
   </div>
 </form>
 </dialog>
+
+<section id="pray" class="pray" hidden role="dialog" aria-modal="true" aria-labelledby="p-h">
+  <div class="p-top"><h2 id="p-h">Pray the rosary</h2><span id="p-time" class="p-time" aria-label="Time praying"></span><button id="p-close" class="p-x" type="button">Close</button></div>
+  <div class="p-bar"><i id="p-bar"></i></div>
+  <div class="p-grid">
+    <svg id="p-svg" viewBox="0 0 400 560" role="img" aria-label="Rosary: tap to move to the next bead"></svg>
+    <div class="p-panel">
+      <div id="p-setup">
+        <p class="p-intro">Choose the mysteries, then tap the rosary or press space to move from bead to bead.</p>
+        <fieldset><legend>Mysteries</legend><div class="chips" id="p-sets"></div></fieldset>
+        <label class="f">Intention, if you like<input id="p-intent" autocomplete="off"></label>
+        <label class="chk"><input type="checkbox" id="p-words" checked> Show the words of each prayer</label>
+        <label class="chk"><input type="checkbox" id="p-fatima" checked> “O my Jesus” after each decade</label>
+        <label class="chk"><input type="checkbox" id="p-closing" checked> Hail, Holy Queen and the closing prayer</label>
+        <p id="p-err" class="p-err"></p>
+        <div class="p-acts"><button class="btn" id="p-begin" type="button">Begin</button><button class="btn ghost" id="p-resume" type="button" hidden></button></div>
+      </div>
+      <div id="p-run" hidden>
+        <div aria-live="polite">
+          <p id="p-where" class="p-where"></p>
+          <h3 id="p-title" class="p-title"></h3>
+          <p id="p-sub" class="p-sub"></p>
+        </div>
+        <p id="p-text" class="p-text"></p>
+        <label class="chk" id="p-lead" hidden><input type="checkbox" id="p-led"> I'm leading this mystery</label>
+        <div class="p-nav"><button class="btn ghost" id="p-back" type="button">Back</button><button class="btn" id="p-next" type="button">Next</button></div>
+        <p class="p-hint"><span id="p-count"></span> · Space or → for next, ← to go back</p>
+      </div>
+      <div id="p-end" hidden>
+        <h3 class="p-title">Amen.</h3>
+        <p id="p-endtxt" class="p-sub"></p>
+        <div class="p-acts"><button class="btn" id="p-log" type="button">Log this rosary</button><button class="btn ghost" id="p-again" type="button">Pray again</button></div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <div id="toast" hidden><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
 

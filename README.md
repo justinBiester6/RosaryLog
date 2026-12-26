@@ -6,6 +6,7 @@ It runs as a [Claude artifact](https://claude.ai): a static page whose entries a
 
 ## Features
 
+- **Pray the rosary**: a drawn rosary you move through bead by bead (tap, or the space and arrow keys), with each mystery's Scripture passage and fruit, the traditional prayers, an optional intention, and a timer. When you finish, the log form opens already filled in. Also opens at `#pray`.
 - **Bead calendar**: one bead per day, coloured by the mysteries prayed; tap to view or edit.
 - **Today**: the liturgical season and the traditional mysteries for the day (Sundays follow the season).
 - **Log form**: mysteries, start and finish, place, adoration, group, which mysteries you led, focus and stress, Mass, confession, notes. A rosary prayed after midnight counts for the day before.
@@ -27,6 +28,8 @@ js/util.js        dates, times, liturgical season, toast
 js/state.js       database state, place and church lookups
 js/app.js         header, calendar, insights, entry list, log form, loading
 js/map.js         map, place and church editors, usual Mass church
+js/pray.js        guided prayer
+js/prayers.js     prayer texts, mysteries, Scripture, fruits
 data/states.json  projected U.S. state outlines for the map
 tools/            script that builds data/states.json
 ```

@@ -5,6 +5,7 @@ import { $, esc, iso, parse, addDays, nice, niceShort, dur, t12, cap, avg, f1, o
   M, ORDER, FOUR, mcolor, season, suggest, toast, bindToast, daysBetween } from './util.js';
 import { st, list, onChange, changed, cityOf, cityName, churchOf, defaultFor } from './state.js';
 import { renderMap, bindMap, loadGeo } from './map.js';
+import { initPray } from './pray.js';
 
 let showAll = false, editing = null, touchedM = false;
 
@@ -177,6 +178,8 @@ export function open(id, date, preset) {
       if (preset.afterMidnight != null) $('f-am').checked = preset.afterMidnight;
       if (preset.mysteries) setM(preset.mysteries);
       if (preset.rounds) $('f-rounds').value = preset.rounds;
+      if (preset.note) $('f-note').value = preset.note;
+      for (const n of preset.led || []) if ($('led-' + n)) $('led-' + n).checked = true;
     }
   }
   setMpl();
@@ -240,6 +243,7 @@ $('copy').addEventListener('click', async () => {
 
 bindToast();
 bindMap();
+initPray(open);
 onChange(render);
 render();
 loadGeo();
