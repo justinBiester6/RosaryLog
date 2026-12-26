@@ -6,6 +6,7 @@ import { $, esc, iso, parse, addDays, nice, niceShort, dur, t12, cap, avg, f1, o
 import { st, list, onChange, changed, cityOf, cityName, churchOf, defaultFor } from './state.js';
 import { renderMap, bindMap, loadGeo } from './map.js';
 import { initPray } from './pray.js';
+import { renderClock, renderStress } from './charts.js';
 
 let showAll = false, editing = null, touchedM = false;
 
@@ -35,6 +36,8 @@ function render() {
   for (const id of ['figs', 'cal', 'keys', 'bytime', 'byset', 'byplace', 'weeks', 'wl']) if (!L.length) $(id).innerHTML = '';
   renderMap();
   table();
+  renderClock(L);
+  renderStress(L);
   if (!L.length) return;
 
   /* figures */
