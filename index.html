@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rosary log</title>
+<meta name="claude:search" content="A personal prayer journal for logging each rosary: which mysteries, when, where, focus and stress, and the day's Mass. Each day appears as a coloured bead on a calendar strip, with averages showing where and when focus is best, a map of the towns and churches where each was prayed, a setting for the usual Mass church, and a searchable list of every entry. Similar to a habit tracker or devotional diary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Rosary log</h1>
+      <p id="today">Loading your log…</p>
+    </div>
+    <button class="btn" id="add" type="button">Log today's rosary</button>
+  </div>
+  <div class="figs" id="figs"></div>
+  <p id="status"></p>
+  <p id="empty" hidden>Nothing logged yet. Pray, then tap “Log today's rosary”.</p>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2 id="calh">Every day, one bead</h2>
+  <p class="mut">Each bead is a day, coloured by the mysteries prayed. Tap one to see or edit it.</p>
+  <div class="scroll" id="calwrap"><div class="strip" id="cal"></div></div>
+  <div class="keys" id="keys"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 id="maph">Where you've prayed</h2>
+  <p class="mut" id="mapsub">Each circle is a town, sized by how often you prayed there.</p>
+  <div class="seg" role="group" aria-label="Map shows"><button type="button" id="mv-r" aria-pressed="true">Rosaries</button><button type="button" id="mv-m" aria-pressed="false">Mass</button></div>
+  <div class="mapgrid">
+    <div><svg id="map" role="img" aria-label="Map of the towns where you prayed"></svg><p id="pick" hidden>Tap the map where the city is.</p></div>
+    <div id="mlist"></div>
+  </div>
+  <details id="pedit"><summary>Place locations</summary>
+    <p class="mut">Which town each place is in. Edit a name to rename that place in every entry, or type an existing name to merge two.</p>
+    <div id="prows"></div>
+    <div class="addc"><label class="f">New city name<input id="c-name" placeholder="Town, state"></label><button class="btn ghost" id="c-add" type="button">Set it on the map</button></div>
+  </details>
+  <details id="chedit"><summary>Churches</summary>
+    <p class="mut">Churches you go to Mass at, and the town each is in. A Mass is matched to a church when its name appears in what you typed.</p>
+    <div id="chlist"></div>
+    <div class="addc">
+      <label class="f">Church name<input id="ch-name"></label>
+      <label class="f">Town<select id="ch-town"></select></label>
+      <button class="btn ghost" id="ch-add" type="button">Add church</button>
+    </div>
+  </details>
+  <details id="cdef"><summary>Usual Mass church</summary>
+    <p class="mut">Used when you log a Mass without naming the church. A change applies from the date you pick; earlier entries keep the church they had unless you tick the box.</p>
+    <div id="cdlist"></div>
+    <div class="addc">
+      <label class="f">Church<input id="cd-name" list="churches"></label>
+      <label class="f">Starting<input id="cd-from" type="date"></label>
+    </div>
+    <label class="chk"><input id="cd-all" type="checkbox"> Also use it for every earlier entry with no church noted</label>
+    <button class="btn" id="cd-save" type="button">Save usual church</button>
+    <datalist id="churches"></datalist>
+  </details>
+</div></section>
+
+<section class="band ins"><div class="wrap">
+  <h2 id="insh">Where and when you pray best</h2>
+  <p class="mut">Average focus out of 5, with how many times each was logged.</p>
+  <div class="cols">
+    <div><h3>Time of day</h3><div id="bytime"></div></div>
+    <div><h3>Setting</h3><div id="byset"></div></div>
+    <div><h3>Place (3 or more times)</h3><div id="byplace"></div></div>
+  </div>
+  <h3 style="margin-top:30px">Focus week by week</h3>
+  <div class="scroll"><div style="min-width:420px"><div class="weeks" id="weeks"></div><div class="wl" id="wl"></div></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>All entries</h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search place, Mass, notes…" aria-label="Search entries">
+    <select id="fm" aria-label="Filter by mysteries">
+      <option value="">All mysteries</option>
+      <option value="joyful">Joyful</option>
+      <option value="luminous">Luminous</option>
+      <option value="sorrowful">Sorrowful</option>
+      <option value="glorious">Glorious</option>
+      <option value="seven sorrows">Seven Sorrows</option>
+    </select>
+    <button class="btn ghost" id="copy" type="button">Copy as text</button>
+  </div>
+  <table class="stack">
+    <thead><tr><th>Date</th><th>Mysteries</th><th>Time</th><th>Place</th><th>Focus</th><th>Stress</th><th>Mass</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <button class="btn ghost" id="more" type="button" hidden>Show all</button>
+  <textarea id="out" readonly hidden aria-label="Log as text"></textarea>
+</div></section>
+
+<dialog id="dlg">
+<form id="frm" method="dialog">
+  <h2 id="fh">Log a rosary</h2>
+  <div class="fg">
+    <label class="f">Date it counts for<input id="f-date" type="date" required></label>
+    <label class="f">Started<input id="f-start" type="time" required></label>
+    <label class="f">Finished<input id="f-end" type="time" required></label>
+  </div>
+  <label class="chk"><input id="f-am" type="checkbox"> Prayed after midnight, leading into the next day</label>
+  <fieldset><legend>Mysteries</legend><div class="chips" id="mchips"></div></fieldset>
+  <div class="fg">
+    <label class="f">Times through<input id="f-rounds" type="number" min="1" max="9" value="1"></label>
+    <label class="f" style="grid-column:span 2">Place<input id="f-place" list="places" autocomplete="off"></label>
+  </div>
+  <datalist id="places"></datalist>
+  <div class="fg">
+    <label class="chk"><input id="f-ado" type="checkbox"> Adoration</label>
+    <label class="chk"><input id="f-grp" type="checkbox"> In a group</label>
+  </div>
+  <fieldset><legend>Mysteries I led</legend><div class="chips" id="lchips"></div></fieldset>
+  <fieldset><legend>Focus</legend><div class="chips" id="fochips"></div></fieldset>
+  <fieldset><legend>Stress</legend><div class="chips" id="stchips"></div></fieldset>
+  <div class="fg">
+    <label class="f">Mass that day<input id="f-mass" type="time"></label>
+    <label class="f" style="grid-column:span 2"><span id="mpl">Mass church</span><input id="f-mplace" list="churches"></label>
+  </div>
+  <div class="fg">
+    <label class="chk"><input id="f-conf" type="checkbox"> Went to confession</label>
+    <label class="f">Confessor<input id="f-priest"></label>
+  </div>
+  <label class="f" style="margin-bottom:14px">Notes<textarea id="f-note" rows="2"></textarea></label>
+  <p id="err"></p>
+  <div class="act">
+    <button class="btn warn" id="del" type="button">Delete</button>
+    <div><button class="btn ghost" id="cancel" type="button">Cancel</button><button class="btn" type="submit">Save</button></div>
+  </div>
+</form>
+</dialog>
+
+<div id="toast" hidden><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
+
+<script type="module" src="js/app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

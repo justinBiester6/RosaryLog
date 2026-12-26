@@ -1,0 +1,7 @@
+node_modules/
+tools/node_modules/
+tools/package*.json
+# Personal data never belongs in this repo: entries live in the app's private database.
+private/
+*.private.*
+.DS_Store

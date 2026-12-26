@@ -1,1 +1,65 @@
-# RosaryLog
+# Rosary log
+
+A quiet journal for the rosary. Log each rosary you pray (the mysteries, when and where, how focused and how stressed you were, and the day's Mass), then see your days as a string of coloured beads, where and when you pray best, and a map of the towns and churches you've prayed in.
+
+It runs as a [Claude artifact](https://claude.ai): a static page whose entries are saved in the artifact's private database, readable and writable only by its owner.
+
+## Features
+
+- **Bead calendar**: one bead per day, coloured by the mysteries prayed; tap to view or edit.
+- **Today**: the liturgical season and the traditional mysteries for the day (Sundays follow the season).
+- **Log form**: mysteries, start and finish, place, adoration, group, which mysteries you led, focus and stress, Mass, confession, notes. A rosary prayed after midnight counts for the day before.
+- **Insights**: average focus by time of day, setting and place, and week by week.
+- **Map**: towns sized by how often you prayed there, travel routes, and the churches where you went to Mass. Towns are added by tapping the map.
+- **Places and churches**: rename or merge places across every entry; keep a list of churches; set a usual Mass church that changes over time (say, a campus parish in term and a home parish in summer) without rewriting past entries.
+- **Copy as text**: the whole log back in a compact one-line-per-day format.
+
+## Privacy
+
+This repository holds only code. Entries, places, towns and churches are stored per user in the artifact database (`entries/*`, `meta/places`, `meta/settings`), with rules that let only the owner read or write them. Never commit an export of your log here.
+
+## Layout
+
+```
+index.html        markup
+app.css           styles (light and dark)
+js/util.js        dates, times, liturgical season, toast
+js/state.js       database state, place and church lookups
+js/app.js         header, calendar, insights, entry list, log form, loading
+js/map.js         map, place and church editors, usual Mass church
+data/states.json  projected U.S. state outlines for the map
+tools/            script that builds data/states.json
+```
+
+No build step: plain ES modules.
+
+## Running locally
+
+```
+python3 -m http.server
+```
+
+then open http://localhost:8000. Outside claude.ai there is no database, so the page shows an empty log and saving is off.
+
+## Data model
+
+`entries/<id>`:
+
+| field | example |
+| --- | --- |
+| `date` | `"2026-09-01"`, the day it counts for |
+| `mysteries` | `["sorrowful"]`; also `joyful`, `luminous`, `glorious`, `seven sorrows` |
+| `rounds` | `1` |
+| `start`, `end` | `"23:30"`, `"23:45"` |
+| `afterMidnight` | `true` when prayed after midnight for the day before |
+| `place` | free text |
+| `adoration`, `group` | booleans |
+| `led` | `[1, 3]`, mysteries led in a group |
+| `focus`, `stress` | 1 to 5 |
+| `mass`, `massPlace` | `"17:15"` or `null`; free text, blank for the usual church |
+| `confession` | `{ "date": "...", "priest": "..." }` or `null` |
+| `note` | free text |
+
+## Credits
+
+State outlines from [us-atlas](https://github.com/topojson/us-atlas) (U.S. Census Bureau cartographic boundary files).
