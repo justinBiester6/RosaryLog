@@ -40,3 +40,14 @@ test('transfers', () => {
   // a Sunday solemnity outranks a memorial: Christ the King over the Presentation of Mary
   assert.equal(name('2027-11-21'), 'Christ the King');
 });
+
+test('Order of Preachers calendar', async () => {
+  const { useOrderCalendar } = await import('../js/feasts.js');
+  assert.equal(feast('2027-08-08'), null);
+  useOrderCalendar(true);
+  assert.equal(name('2027-08-08'), 'St. Dominic');
+  assert.equal(name('2027-01-28'), 'St. Thomas Aquinas');
+  assert.equal(name('2026-04-05'), 'Easter Sunday'); // the universal day keeps its place
+  useOrderCalendar(false);
+  assert.equal(feast('2027-01-28'), null);
+});

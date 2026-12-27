@@ -15,13 +15,15 @@ It runs as a [Claude artifact](https://claude.ai): a static page whose entries a
 - **Insights**: average focus by time of day, setting and place, and week by week.
 - **Map**: towns sized by how often you prayed there, travel routes, and the churches where you went to Mass. Towns are added by tapping the map.
 - **Places and churches**: rename or merge places across every entry; keep a list of churches; set a usual Mass church that changes over time (say, a campus parish in term and a home parish in summer) without rewriting past entries.
+- **Discernment**: a notebook for spiritual direction (things to bring up, gathered by hand or from a rosary you flag in the log form; a plain summary of prayer since the last meeting; meetings with a line to remember and the next date), days to keep (patrons, sacrament anniversaries, dates ahead, with a countdown in the header), and an optional calendar of the Order of Preachers. It gathers material for a director; it does not score a vocation.
+- **Dominican opening**: guided prayer can begin the Dominican way (℣. O Lord, open my lips…) in place of the Creed.
 - **Theme**: Auto (follows the system), Light or Dark, chosen at the foot of the page and kept on that device.
 - **Copy as text**: the whole log back in a compact one-line-per-day format.
 - **Back up and import**: download a JSON backup or a CSV for spreadsheets; import a backup, or paste lines written in the one-line format (`9/1: sorrowful, 11:30-45 pm, chapel (adoration), focus 4/5, stress 1/5, mass 5:15 pm`) and check a preview before anything is added. Imports can be undone.
 
 ## Privacy
 
-This repository holds only code. Entries, places, towns and churches are stored per user in the artifact database (`entries/*`, `meta/places`, `meta/settings`, `meta/devotions`), with rules that let only the owner read or write them. Never commit an export of your log here.
+This repository holds only code. Entries, places, towns and churches are stored per user in the artifact database (`entries/*`, `meta/places`, `meta/settings`, `meta/devotions`, `meta/direction`, `meta/days`, `meta/prefs`), with rules that let only the owner read or write them. Never commit an export of your log here.
 
 ## Layout
 

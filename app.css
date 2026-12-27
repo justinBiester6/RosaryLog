@@ -134,7 +134,7 @@ legend{font-size:14px;font-weight:600;color:var(--mut);margin-bottom:6px;padding
 .chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips input:focus-visible+span{outline:3px solid var(--rose);outline-offset:2px}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
-.chk input{width:20px;height:20px;accent-color:var(--rose)}
+.chk input{width:20px;height:20px;flex:none;accent-color:var(--rose)}
 .act{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:8px}
 .act div{display:flex;gap:10px}
 #err{color:var(--rose-t);font-weight:600;margin-bottom:8px}
@@ -264,3 +264,24 @@ body.praying{overflow:hidden}
 .foot .seg{margin-top:0}
 .foot p{font-size:14px;margin-top:8px}
 .p-feast{color:var(--rose-t);font-weight:600;margin-bottom:6px}
+
+/* discernment */
+.disc{border-top:1px solid var(--line)}
+.lede{max-width:46em;margin-bottom:22px}
+.disc h3{font-size:20px;margin-bottom:8px}
+.disc h4{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 6px}
+.h3gap{margin-top:28px}
+.sd-next{margin-bottom:6px}
+.sd-since{background:var(--soft);border-radius:14px;padding:4px 16px 12px}
+.kl{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:4px}
+.kl li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.kl li>span:first-child{flex:1 1 14em;min-width:0;overflow-wrap:anywhere}
+.kl small{display:block;color:var(--mut);font-size:13px}
+.pd-n{color:var(--rose-t);font-weight:600}
+.pd-n.mut{color:var(--mut);font-weight:400}
+.inl{display:flex;gap:8px;margin:8px 0 14px}
+.inl input{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink);font:inherit}
+.disc details{margin-top:10px}
+.disc summary{cursor:pointer;font-weight:600;min-height:32px}
+.disc details .fg{margin-top:10px}
+.small{font-size:14px}

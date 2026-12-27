@@ -10,6 +10,7 @@ import { renderClock, renderStress } from './charts.js';
 import { initIO } from './io.js';
 import { feast } from './feasts.js';
 import { initDay, openDay } from './day.js';
+import { renderDiscern, bindDiscern, headerLine, keptOn, applyPrefs } from './discern.js';
 import { renderDevotions, bindDevotions, activeOn, dayOf, fillSelect } from './devotions.js';
 
 let showAll = false, editing = null, touchedM = false;
@@ -34,9 +35,9 @@ function render() {
   const L = list(), now = new Date(), td = iso(now), byDate = {};
   L.forEach(e => (byDate[e.date] ??= []).push(e));
   const sug = suggest(now);
-  const fe = feast(td), dv = activeOn(td).map(d => `${d.name}, day ${dayOf(d, td)} of ${d.days}`);
+  const fe = feast(td), dv = activeOn(td).map(d => `${d.name}, day ${dayOf(d, td)} of ${d.days}`), hl = headerLine();
   $('today').innerHTML = `${esc(now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }))} · ${esc(season(now))} · <b>${esc(M[sug][0])} mysteries</b> today`
-    + [fe && fe.name + (fe.kind ? ` · ${fe.kind}` : ''), ...dv].filter(Boolean).map(x => `<span class="feast">${esc(x)}</span>`).join('');
+    + [fe && fe.name + (fe.kind ? ` · ${fe.kind}` : ''), ...dv, hl].filter(Boolean).map(x => `<span class="feast">${esc(x)}</span>`).join('');
   $('add').textContent = byDate[td] ? 'Log another rosary' : "Log today's rosary";
   $('empty').hidden = !(st.ready && !L.length);
   for (const id of ['figs', 'cal', 'keys', 'bytime', 'byset', 'byplace', 'weeks', 'wl']) if (!L.length) $(id).innerHTML = '';
@@ -45,6 +46,7 @@ function render() {
   renderClock(L);
   renderStress(L);
   renderDevotions();
+  renderDiscern();
   if (!L.length) return;
 
   /* figures */
@@ -124,7 +126,7 @@ function table() {
   if (!showAll && !q && !fm) L = L.slice(0, 30);
   $('more').hidden = L.length === n; $('more').textContent = `Show all ${n}`;
   $('rows').innerHTML = L.map(e => {
-    const tags = [e.adoration && 'adoration', e.group && 'group', e.led?.length && `led ${e.led.join(', ')}`, e.devotion, e.confession && 'confession', e.note].filter(Boolean);
+    const tags = [e.forDirection && 'for direction', e.adoration && 'adoration', e.group && 'group', e.led?.length && `led ${e.led.join(', ')}`, e.devotion, e.confession && 'confession', e.note].filter(Boolean);
     const ch = e.mass ? churchOf(e) : null;
     return `<tr><td>${esc(nice(e.date))}</td><td>${(e.mysteries || []).map(m => `<i class="dot" style="--c:${mcolor(m)}"></i>`).join('')}${esc(mname(e))}</td><td>${esc(t12(e.start))}–${esc(t12(e.end))}<br><span class="tag">${dur(e)} min${e.afterMidnight ? ' · after midnight' : ''}</span></td><td>${esc(cap(e.place))}${tags.length ? `<br>${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}` : ''}</td><td>${esc(e.focus)}</td><td>${esc(e.stress)}</td><td>${ch ? `${esc(t12(e.mass))}<br><span class="tag">${esc(ch.n)}${ch.extra ? esc(' · ' + ch.extra) : ''}</span>` : '—'}</td><td><button class="ed" type="button" data-id="${esc(e.id)}">Edit</button></td></tr>`;
   }).join('') || `<tr><td colspan="8">${st.ready && !list().length ? 'No entries yet.' : 'No entries match.'}</td></tr>`;
@@ -176,7 +178,7 @@ export function open(id, date, preset) {
     for (let n = 1; n < 6; n++) $('led-' + n).checked = (e.led || []).includes(n);
     if ($('fo-' + e.focus)) $('fo-' + e.focus).checked = true;
     if ($('st-' + e.stress)) $('st-' + e.stress).checked = true;
-    $('f-mass').value = e.mass || ''; $('f-mplace').value = e.massPlace || ''; $('f-conf').checked = !!e.confession; $('f-priest').value = e.confession?.priest || ''; $('f-note').value = e.note || '';
+    $('f-mass').value = e.mass || ''; $('f-mplace').value = e.massPlace || ''; $('f-conf').checked = !!e.confession; $('f-sd').checked = !!e.forDirection; $('f-priest').value = e.confession?.priest || ''; $('f-note').value = e.note || '';
   } else {
     const now = new Date(), late = now.getHours() < 4, d = date ? parse(date) : late ? addDays(now, -1) : now;
     $('frm').reset();
@@ -224,6 +226,7 @@ $('frm').addEventListener('submit', async ev => {
     confession: $('f-conf').checked ? { date, priest: $('f-priest').value.trim() } : null, created: old?.created || new Date().toISOString(),
   };
   if ($('f-dev').value) d.devotion = $('f-dev').value;
+  if ($('f-sd').checked) d.forDirection = true;
   const id = editing || `${date}-${Date.now().toString(36)}`;
   try {
     await st.db.doc('entries/' + id).set(d);
@@ -298,6 +301,7 @@ initPray(open);
 initIO();
 initDay(open, mname);
 bindDevotions();
+bindDiscern();
 onChange(render);
 render();
 loadGeo();
@@ -313,6 +317,10 @@ loadGeo();
     st.settings = { defaults: (d.defaults || []).map(p => ({ ...p })), churches: (d.churches || []).map(c => ({ ...c, aliases: [...(c.aliases || [])] })) };
     changed();
   }, () => {});
+  const meta = (path, set) => st.db.doc(path).onSnapshot(x => { set(x.exists ? x.data() : null); changed(); }, () => {});
+  meta('meta/prefs', d => { st.prefs = { ...(d || {}) }; applyPrefs(); });
+  meta('meta/days', d => { st.days = (d?.list || []).map(x => ({ ...x })); });
+  meta('meta/direction', d => { st.direction = { meetings: (d?.meetings || []).map(x => ({ ...x })), items: (d?.items || []).map(x => ({ ...x })) }; });
   st.db.doc('meta/devotions').onSnapshot(x => {
     st.devotions = x.exists ? (x.data().list || []).map(d => ({ ...d })) : [];
     changed();

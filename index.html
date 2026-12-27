@@ -47,6 +47,48 @@
   </div>
 </div></section>
 
+<section class="band disc" aria-labelledby="disch"><div class="wrap">
+  <h2 id="disch">Discernment</h2>
+  <p class="mut lede">A place to gather what to bring to spiritual direction, and the days you keep. It doesn't measure a vocation: that is discerned in prayer, with a director and the Church.</p>
+  <div class="two">
+    <div>
+      <h3>For spiritual direction</h3>
+      <p id="sd-next" class="sd-next"></p>
+      <div id="sd-since" class="sd-since"></div>
+      <h4>To bring up</h4>
+      <ul id="sd-items" class="kl"></ul>
+      <div class="inl"><input id="sd-text" aria-label="Something to bring up" placeholder="Something to bring up" autocomplete="off"><button class="btn ghost sm" id="sd-add" type="button">Add</button></div>
+      <details id="sd-meet"><summary>Record a meeting</summary>
+        <div class="fg">
+          <label class="f">Met on<input type="date" id="sd-date"></label>
+          <label class="f">Next meeting<input type="date" id="sd-nextd"></label>
+        </div>
+        <label class="f">A line to remember, if you like<textarea id="sd-note" rows="2"></textarea></label>
+        <p class="mut small">Things added on or before this date count as talked about.</p>
+        <p id="sd-err" class="err" role="alert"></p>
+        <button class="btn" id="sd-save" type="button">Save meeting</button>
+      </details>
+      <details id="sd-past" hidden><summary>Past meetings</summary><ul id="sd-list" class="kl"></ul></details>
+    </div>
+    <div>
+      <h3>Days to keep</h3>
+      <ul id="pd-list" class="kl"></ul>
+      <details id="pd-new"><summary>Add a day</summary>
+        <div class="fg">
+          <label class="f" data-wide>Name<input id="pd-name" placeholder="e.g. Baptismal patron" autocomplete="off"></label>
+          <label class="f">Date<input type="date" id="pd-date"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="pd-yearly" checked> Every year</label>
+        <p id="pd-err" class="err" role="alert"></p>
+        <button class="btn" id="pd-add" type="button">Add</button>
+      </details>
+      <h3 class="h3gap">Order of Preachers</h3>
+      <label class="chk"><input type="checkbox" id="op-cal"> Show the Order's saints and feasts: St. Dominic, St. Thomas Aquinas, St. Catherine of Siena, St. Martin de Porres and others</label>
+      <p class="mut small">Guided prayer also offers the Dominican way of beginning the rosary.</p>
+    </div>
+  </div>
+</div></section>
+
 <section class="band when"><div class="wrap two">
   <div>
     <h2 id="clockh">When you pray</h2>
@@ -176,6 +218,7 @@
     <label class="f">Confessor<input id="f-priest"></label>
   </div>
   <label class="f" hidden>Part of<select id="f-dev"></select></label>
+  <label class="chk"><input id="f-sd" type="checkbox"> Bring to spiritual direction <small class="mut">(the note below is what shows)</small></label>
   <label class="f" style="margin-bottom:14px">Notes<textarea id="f-note" rows="2"></textarea></label>
   <p id="err"></p>
   <div class="act">
@@ -197,6 +240,7 @@
         <fieldset><legend>Mysteries</legend><div class="chips" id="p-sets"></div></fieldset>
         <label class="f">Intention, if you like<input id="p-intent" autocomplete="off"></label>
         <label class="chk"><input type="checkbox" id="p-words" checked> Show the words of each prayer</label>
+        <label class="chk"><input type="checkbox" id="p-dom"> Dominican opening, in place of the Creed</label>
         <label class="chk"><input type="checkbox" id="p-fatima" checked> “O my Jesus” after each decade</label>
         <label class="chk"><input type="checkbox" id="p-closing" checked> Hail, Holy Queen and the closing prayer</label>
         <p id="p-err" class="p-err"></p>

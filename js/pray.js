@@ -4,6 +4,8 @@
 import { $, iso, addDays, hm, M, ORDER, mcolor, suggest } from './util.js';
 import { feast } from './feasts.js';
 import { PRAYERS, MYSTERIES, ORDINAL } from './prayers.js';
+import { st } from './state.js';
+import { savePrefs } from './discern.js';
 
 const KEY = 'rosary-pray';
 const VB = { w: 400, h: 560 };
@@ -60,7 +62,10 @@ function build(sets, opts) {
   push('sign', 'cross', 0);
   sets.forEach((set, si) => {
     const sorrows = set === 'seven sorrows', { n } = groupsOf(set);
-    if (si === 0 && !sorrows) {
+    if (si === 0 && !sorrows && opts.dominican) {
+      push('domOpen', 'L0', 0);
+      push('glory', 'L1', 0);
+    } else if (si === 0 && !sorrows) {
       push('creed', 'cross', 0);
       push('our', 'L0', 0);
       ['faith', 'hope', 'charity'].forEach((v, i) => push('hail', 'p' + i, 0, { count: i + 1, of: 3, why: `For an increase of ${v}` }));
@@ -159,6 +164,7 @@ function setup() {
   $('p-setup').hidden = false; $('p-run').hidden = true; $('p-end').hidden = true;
   const sug = suggest(new Date()), fe = feast(iso(new Date()));
   $('p-feast').hidden = !fe;
+  $('p-dom').checked = !!st.prefs?.dominicanOpening;
   if (fe) $('p-feast').textContent = `Today: ${fe.name}${fe.kind ? ` · ${fe.kind}` : ''}`;
   $('p-sets').innerHTML = ORDER.map(s => `<label><input type="checkbox" id="ps-${s.replace(' ', '')}" value="${s}"${s === sug ? ' checked' : ''}><span><i style="--c:${M[s][1]}"></i>${M[s][0]}</span></label>`).join('');
   const r = saved();
@@ -206,7 +212,8 @@ export function initPray(logFn) {
     const sets = [...$('p-sets').querySelectorAll('input:checked')].map(i => i.value);
     if (!sets.length) { $('p-err').textContent = 'Choose at least one set of mysteries.'; return; }
     $('p-err').textContent = '';
-    begin({ sets, opts: { words: $('p-words').checked, fatima: $('p-fatima').checked, closing: $('p-closing').checked }, intention: $('p-intent').value.trim(), startedAt: Date.now(), step: 0, led: {} });
+    if (st.db && $('p-dom').checked !== !!st.prefs?.dominicanOpening) savePrefs({ dominicanOpening: $('p-dom').checked }).catch(() => {});
+    begin({ sets, opts: { words: $('p-words').checked, fatima: $('p-fatima').checked, dominican: $('p-dom').checked, closing: $('p-closing').checked }, intention: $('p-intent').value.trim(), startedAt: Date.now(), step: 0, led: {} });
   });
   $('p-resume').addEventListener('click', () => { const r = saved(); if (r) begin(r); });
   $('p-led').addEventListener('change', () => { const s = steps[run.step]; run.led[`${s.si}:${s.d}`] = $('p-led').checked; save(); });

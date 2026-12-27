@@ -22,6 +22,10 @@ export const PRAYERS = {
     name: 'Glory Be',
     text: 'Glory be to the Father, and to the Son, and to the Holy Spirit. As it was in the beginning, is now, and ever shall be, world without end. Amen.',
   },
+  domOpen: {
+    name: 'Dominican opening',
+    text: '℣. Hail Mary, full of grace, the Lord is with thee.\n℟. Blessed art thou among women, and blessed is the fruit of thy womb, Jesus.\n℣. O Lord, open my lips.\n℟. And my mouth will proclaim your praise.\n℣. O God, come to my assistance.\n℟. O Lord, make haste to help me.',
+  },
   fatima: {
     name: 'O my Jesus',
     text: 'O my Jesus, forgive us our sins, save us from the fires of hell; lead all souls to heaven, especially those in most need of thy mercy.',

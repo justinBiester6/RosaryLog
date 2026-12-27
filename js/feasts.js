@@ -103,9 +103,26 @@ function yearTable(y) {
   return t;
 }
 
+/* Proper days of the Order of Preachers, shown when that calendar is on.
+   A universal day of equal or higher rank keeps its place. */
+const ORDER_OP = {
+  '01-28': ['St. Thomas Aquinas', 2],
+  '04-05': ['St. Vincent Ferrer', 1],
+  '04-29': ['St. Catherine of Siena', 2],
+  '04-30': ['St. Pius V', 1],
+  '08-08': ['St. Dominic', 3],
+  '08-23': ['St. Rose of Lima', 1],
+  '11-03': ['St. Martin de Porres', 1],
+  '11-07': ['All Saints of the Order of Preachers', 2],
+  '11-15': ['St. Albert the Great', 1],
+};
+let withOrder = false;
+export const useOrderCalendar = on => { withOrder = !!on; };
+
 /* The feast for a YYYY-MM-DD day, or null. */
 export function feast(ds) {
-  const t = yearTable(+ds.slice(0, 4));
-  return t[ds] || null;
+  const u = yearTable(+ds.slice(0, 4))[ds] || null, o = withOrder && ORDER_OP[ds.slice(5)];
+  if (o && (!u || u.rank < o[1])) return { name: o[0], rank: o[1], marian: false, kind: `${rankName(o[1])} · Order of Preachers`, order: true };
+  return u;
 }
 export const rankName = r => ['', 'Memorial', 'Feast', 'Solemnity'][r] || '';

@@ -11,6 +11,9 @@ export const st = {
   places: { map: {}, cities: {}, routes: {} }, // meta/places
   settings: { defaults: [], churches: [] },     // meta/settings
   devotions: [],                                // meta/devotions
+  direction: { meetings: [], items: [] },       // meta/direction
+  days: [],                                     // meta/days
+  prefs: {},                                    // meta/prefs
 };
 
 const hooks = new Set();

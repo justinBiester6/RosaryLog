@@ -5,6 +5,7 @@ import { $, esc, iso, parse, addDays, dur, t12, cap, today, mcolor } from './uti
 import { st, list, churchOf, onChange } from './state.js';
 import { feast } from './feasts.js';
 import { activeOn, dayOf } from './devotions.js';
+import { keptOn } from './discern.js';
 
 let cur = null, openForm, mnameF;
 
@@ -12,7 +13,7 @@ function show(ds) {
   cur = ds;
   const es = list().filter(e => e.date === ds), f = feast(ds), td = today();
   $('dc-h').textContent = parse(ds).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-  const sub = [f && `${f.name}${f.kind ? ` · ${f.kind}` : ''}`, ...activeOn(ds).map(d => `${d.name}, day ${dayOf(d, ds)} of ${d.days}`)].filter(Boolean);
+  const sub = [f && `${f.name}${f.kind ? ` · ${f.kind}` : ''}`, ...activeOn(ds).map(d => `${d.name}, day ${dayOf(d, ds)} of ${d.days}`), ...keptOn(ds).map(d => d.name)].filter(Boolean);
   $('dc-sub').innerHTML = sub.map(s => `<span>${esc(s)}</span>`).join('');
   $('dc-body').innerHTML = es.length ? es.map(e => {
     const ch = e.mass ? churchOf(e) : null;
@@ -23,6 +24,7 @@ function show(ds) {
       ch && ['Mass', `${t12(e.mass)} · ${ch.n}${ch.extra ? ' · ' + ch.extra : ''}`],
       (e.adoration || e.group || e.led?.length) && ['With', [e.adoration && 'Adoration', e.group && 'a group', e.led?.length && `led ${e.led.join(', ')}`].filter(Boolean).join(', ')],
       e.devotion && ['Devotion', e.devotion],
+      e.forDirection && ['Direction', 'To bring up'],
       e.confession && ['Confession', e.confession.priest || 'Yes'],
       e.note && ['Notes', e.note],
     ].filter(Boolean);
