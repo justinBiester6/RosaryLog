@@ -27,7 +27,15 @@
   <p id="empty" hidden>Nothing logged yet. Pray, then tap “Log today's rosary”.</p>
 </div></header>
 
-<section class="band"><div class="wrap">
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist" id="tabs">
+  <button role="tab" type="button" id="tab-calendar" data-tab="calendar" aria-controls="sec-cal" aria-selected="true">Calendar</button>
+  <button role="tab" type="button" id="tab-discern" data-tab="discern" aria-controls="sec-disc" aria-selected="false" tabindex="-1">Discernment</button>
+  <button role="tab" type="button" id="tab-patterns" data-tab="patterns" aria-controls="sec-when sec-ins" aria-selected="false" tabindex="-1">Patterns</button>
+  <button role="tab" type="button" id="tab-map" data-tab="map" aria-controls="sec-map" aria-selected="false" tabindex="-1">Map</button>
+  <button role="tab" type="button" id="tab-entries" data-tab="entries" aria-controls="sec-log" aria-selected="false" tabindex="-1">Entries</button>
+</div></nav>
+
+<section class="band panel" id="sec-cal" data-panel="calendar" role="tabpanel" aria-labelledby="tab-calendar"><div class="wrap">
   <h2 id="calh">Every day, one bead</h2>
   <p class="mut">Each bead is a day, coloured by the mysteries prayed. Tap one to see the day; a ring marks a novena day.</p>
   <div class="scroll" id="calwrap"><div class="strip" id="cal" role="group" aria-label="Days, one bead each. Arrow keys move by day and week."></div></div>
@@ -47,7 +55,7 @@
   </div>
 </div></section>
 
-<section class="band disc" aria-labelledby="disch"><div class="wrap">
+<section class="band disc panel" id="sec-disc" data-panel="discern" role="tabpanel" aria-labelledby="tab-discern" hidden><div class="wrap">
   <h2 id="disch">Discernment</h2>
   <p class="mut lede">A place to gather what to bring to spiritual direction, and the days you keep. It doesn't measure a vocation: that is discerned in prayer, with a director and the Church.</p>
   <div class="two">
@@ -89,7 +97,7 @@
   </div>
 </div></section>
 
-<section class="band when"><div class="wrap two">
+<section class="band when panel" id="sec-when" data-panel="patterns" role="tabpanel" aria-labelledby="tab-patterns" hidden><div class="wrap two">
   <div>
     <h2 id="clockh">When you pray</h2>
     <p class="mut" id="clockp"></p>
@@ -97,13 +105,13 @@
   </div>
   <div>
     <h2 id="stressh" class="h2s">Focus and stress</h2>
-    <p class="mut">How many rosaries had each pairing of focus (up) and stress (across).</p>
+    <p class="mut">How many rosaries had each pairing of focus (up) and stress (across). Tap a circle to see them.</p>
     <div class="sgrid" id="sgrid"></div>
     <p class="sg-ax">Stress</p>
   </div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band panel" id="sec-map" data-panel="map" role="tabpanel" aria-labelledby="tab-map" hidden><div class="wrap">
   <h2 id="maph">Where you've prayed</h2>
   <p class="mut" id="mapsub">Each circle is a town, sized by how often you prayed there.</p>
   <div class="seg" role="group" aria-label="Map shows"><button type="button" id="mv-r" aria-pressed="true">Rosaries</button><button type="button" id="mv-m" aria-pressed="false">Mass</button></div>
@@ -138,9 +146,9 @@
   </details>
 </div></section>
 
-<section class="band ins"><div class="wrap">
+<section class="band ins panel" id="sec-ins" data-panel="patterns" role="tabpanel" aria-labelledby="tab-patterns" hidden><div class="wrap">
   <h2 id="insh">Where and when you pray best</h2>
-  <p class="mut">Average focus out of 5, with how many times each was logged.</p>
+  <p class="mut">Average focus out of 5, with how many times each was logged. Tap a bar to see those rosaries.</p>
   <div class="cols">
     <div><h3>Time of day</h3><div id="bytime"></div></div>
     <div><h3>Setting</h3><div id="byset"></div></div>
@@ -150,8 +158,9 @@
   <div class="scroll"><div style="min-width:420px"><div class="weeks" id="weeks"></div><div class="wl" id="wl"></div></div></div>
 </div></section>
 
-<section class="band"><div class="wrap">
-  <h2>All entries</h2>
+<section class="band panel" id="sec-log" data-panel="entries" role="tabpanel" aria-labelledby="tab-entries" hidden><div class="wrap">
+  <h2 id="logh">All entries</h2>
+  <p class="fchip" id="fchip" hidden><span id="fchip-t"></span><button type="button" id="fchip-x" aria-label="Clear this filter">Show all</button></p>
   <div class="tools">
     <input id="q" type="search" placeholder="Search place, Mass, notes…" aria-label="Search entries">
     <select id="fm" aria-label="Filter by mysteries">

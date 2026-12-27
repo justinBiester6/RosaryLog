@@ -6,6 +6,8 @@ It runs as a [Claude artifact](https://claude.ai): a static page whose entries a
 
 ## Features
 
+The page has five tabs (Calendar, Discernment, Patterns, Map, Entries), each with its own link (`#calendar`, `#discern`, `#patterns`, `#map`, `#entries`). Almost everything can be tapped: the header figures, the legend (to pick out one set of mysteries on the calendar), every hour, arc and Mass tick on the prayer clock, every cell of the focus-by-stress grid, every insight bar and week, each place on the map, novena dots and kept days. Each opens the day it stands for or lists the matching entries, with a chip to clear the filter.
+
 - **Pray the rosary**: a drawn rosary you move through bead by bead (tap, or the space and arrow keys), with each mystery's Scripture passage and fruit, the traditional prayers, an optional intention, and a timer. When you finish, the log form opens already filled in. Also opens at `#pray`.
 - **Bead calendar**: one bead per day, coloured by the mysteries prayed. Tap a bead for the day card: what you prayed, the day's feast, any novena, with Edit and Add, and the arrow keys to step through days.
 - **Today**: the liturgical season, the day's solemnity, feast or Marian memorial (General Roman Calendar, US dates for Epiphany and Corpus Christi), and the traditional mysteries for the day (Sundays follow the season).

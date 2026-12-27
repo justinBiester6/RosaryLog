@@ -23,12 +23,12 @@ export function renderMap() {
   const L = list(), C = cities(), R = routes(), svg = $('map'), g = {};
   let none = 0;
   for (const e of L) {
-    let c, k, f = e.focus;
-    if (mode === 'r') { c = cityOf(e.place); k = e.place ? cap(e.place) : ''; }
-    else { if (!e.mass) continue; const ch = churchOf(e); c = ch.c; k = ch.full; f = null; }
+    let c, k, go, f = e.focus;
+    if (mode === 'r') { c = cityOf(e.place); k = e.place ? cap(e.place) : ''; go = 'place:' + (e.place || ''); }
+    else { if (!e.mass) continue; const ch = churchOf(e); c = ch.c; k = ch.full; go = 'church:' + ch.full; f = null; }
     if (!c || !(c in C || (c.startsWith('route:') && R[c.slice(6)]))) { none++; continue; }
     const x = g[c] ??= { n: 0, items: {} }; x.n++;
-    const it = x.items[k] ??= { n: 0, f: [] }; it.n++; if (f) it.f.push(f);
+    const it = x.items[k] ??= { n: 0, f: [], go }; it.n++; if (f) it.f.push(f);
   }
   const pts = Object.keys(g).filter(c => !c.startsWith('route:')).map(c => ({ c, ...C[c], n: g[c].n }));
   const rts = Object.keys(g).filter(c => c.startsWith('route:')).map(c => ({ c, ...R[c.slice(6)], n: g[c].n }));
@@ -57,7 +57,7 @@ export function renderMap() {
   svg.innerHTML = o;
 
   const rows = Object.entries(g).sort((a, b) => b[1].n - a[1].n);
-  $('mlist').innerHTML = rows.map(([c, x]) => `<div class="city${selC === c ? ' on' : ''}"><button type="button" data-city="${esc(c)}" aria-expanded="${selC === c || rows.length <= 4 || c === rows[0][0]}"><span>${esc(cityName(c))}</span><b>${x.n}</b></button>${selC === c || rows.length <= 4 || c === rows[0][0] ? `<ul>${Object.entries(x.items).sort((a, b) => b[1].n - a[1].n).map(([k, it]) => `<li><span>${esc(k || 'No place recorded')}</span><span>${it.n}×${it.f.length ? ` · focus ${f1(avg(it.f))}` : ''}</span></li>`).join('')}</ul>` : ''}</div>`).join('')
+  $('mlist').innerHTML = rows.map(([c, x]) => `<div class="city${selC === c ? ' on' : ''}"><button type="button" data-city="${esc(c)}" aria-expanded="${selC === c || rows.length <= 4 || c === rows[0][0]}"><span>${esc(cityName(c))}</span><b>${x.n}</b></button>${selC === c || rows.length <= 4 || c === rows[0][0] ? `<ul>${Object.entries(x.items).sort((a, b) => b[1].n - a[1].n).map(([k, it]) => `<li><button type="button" class="pl" data-go="${esc(it.go)}"><span>${esc(k || 'No place recorded')}</span><span>${it.n}×${it.f.length ? ` · focus ${f1(avg(it.f))}` : ''}</span></button></li>`).join('')}<li><button type="button" class="lk" data-go="${mode === 'r' ? 'town' : 'mtown'}:${esc(c)}">All ${x.n}${mode === 'r' ? '' : ' Masses'} in ${esc(cityName(c))}</button></li></ul>` : ''}</div>`).join('')
     + (none ? `<p class="mut" style="margin-top:10px">${none} ${mode === 'r' ? 'not on the map yet. Set their towns under Place locations.' : 'at a church not on the map. Add it under Churches.'}</p>` : '')
     + (!rows.length && !none ? `<p class="mut">Nothing logged yet.</p>` : '');
   const nc = pts.length, np = new Set(L.map(e => e.place).filter(Boolean)).size, masses = L.filter(e => e.mass);

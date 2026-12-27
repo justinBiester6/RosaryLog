@@ -285,3 +285,57 @@ body.praying{overflow:hidden}
 .disc summary{cursor:pointer;font-weight:600;min-height:32px}
 .disc details .fg{margin-top:10px}
 .small{font-size:14px}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));box-shadow:0 6px 14px -12px #0006}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tabs [role=tab]{flex:none;min-height:52px;padding:0 16px;border:0;background:none;color:var(--mut);font-weight:700;font-size:16px;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;transition:color .15s,border-color .15s}
+.tabs [role=tab]:hover{color:var(--ink)}
+.tabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--rose)}
+.panel:not([hidden]){animation:rise .22s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.panel:not([hidden]){animation:none}.tabs [role=tab]{transition:none}}
+#sec-ins{background:none;border-top:1px solid var(--line)}
+
+/* things you can click */
+.fig{display:block;text-align:left;background:none;border:0;padding:8px 10px;margin:-8px -10px;color:inherit;border-radius:12px;cursor:pointer;transition:background .15s}
+.fig:hover{background:#ffffff14}
+.fig:hover span{color:#fff}
+#today .feast{display:block;background:none;border:0;padding:2px 0;font:inherit;font-size:16px;color:#ffd6e0;cursor:pointer;text-align:left}
+#today .feast:hover{text-decoration:underline}
+.keys button{background:none;border:1.5px solid transparent;border-radius:999px;padding:4px 10px;margin:-4px -10px;color:inherit;font:inherit;cursor:pointer}
+.keys button:hover{border-color:var(--line)}
+.keys button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.keys .lk{margin:-4px 0;padding:4px 0;border:0}
+.bead{transition:opacity .2s,transform .12s}
+.bead.dim{opacity:.18}
+button.row{width:100%;background:none;border:0;padding:4px 6px;margin:0 -6px 5px;color:inherit;font:inherit;text-align:left;border-radius:8px;cursor:pointer}
+button.row:hover{background:var(--soft)}
+button.row:hover .tr i{filter:brightness(1.15)}
+button.wk{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;border-radius:6px 6px 0 0}
+button.wk:hover i{background:var(--rose)}
+button.wk:hover b{color:var(--ink)}
+.ck-sec,.ck-arc,.ck-mass{cursor:pointer}
+.ck-sec:hover,.ck-sec:focus-visible{fill-opacity:.55;outline:none}
+.ck-arc{transition:stroke-width .12s}
+.ck-arc:hover{stroke-width:11;filter:drop-shadow(0 0 3px #0005)}
+.ck-mass:hover{stroke-width:6}
+button.sg-c{border:0;padding:0;cursor:pointer;font:inherit;transition:transform .12s}
+button.sg-c:hover{transform:scale(1.07);box-shadow:0 0 0 2px var(--rose)}
+.city li:has(.pl){display:block;padding:0}
+.city .pl{display:flex;justify-content:space-between;gap:10px;width:100%;background:none;border:0;padding:5px 6px;margin:0 -6px;color:var(--mut);font:inherit;text-align:left;border-radius:8px;cursor:pointer}
+.city .pl span:first-child{color:var(--ink)}
+.city .pl:hover{background:var(--soft)}
+.city .lk{font-size:14px}
+button.dv-d{padding:0;background:none;cursor:pointer;transition:transform .12s}
+button.dv-d.on{background:var(--rose)}
+button.dv-d:hover{transform:scale(1.25)}
+.pdb{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.pdb:hover b{text-decoration:underline}
+tbody tr[data-day]{cursor:pointer}
+tbody tr[data-day]:hover td{background:var(--soft)}
+.fchip{display:inline-flex;align-items:center;gap:10px;background:var(--soft);border:1.5px solid var(--line);border-radius:999px;padding:4px 6px 4px 16px;margin:0 0 14px;font-weight:600}
+.fchip button{min-height:36px;border:0;border-radius:999px;padding:0 14px;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.bead,.ck-arc,button.sg-c,button.dv-d{transition:none}}
+@media(max-width:520px){.tabs{padding-left:6px;padding-right:6px}.tabs [role=tab]{padding:0 10px;font-size:15px}}

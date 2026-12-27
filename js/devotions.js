@@ -40,9 +40,9 @@ export function renderDevotions() {
     let dots = '';
     for (let k = 0; k < d.days; k++) {
       const ds = iso(addDays(parse(d.start), k)), on = done.has(ds), cls = on ? 'on' : ds > td ? 'fut' : ds === td ? 'now' : 'miss';
-      dots += `<i class="dv-d ${cls}" title="${esc(nice(ds))}${on ? ': kept' : ''}"></i>`;
+      dots += ds > td ? `<i class="dv-d ${cls}" title="${esc(nice(ds))}"></i>` : `<button type="button" class="dv-d ${cls}" data-day="${ds}" title="${esc(nice(ds))}${on ? ': kept' : ''}" aria-label="Day ${k + 1}, ${esc(nice(ds))}${on ? ', kept' : ''}"></button>`;
     }
-    return `<li class="dv"><div class="dv-h"><b>${esc(d.name)}</b><span class="mut">${esc(state)}</span>${d.inferred ? '' : `<button class="lk" type="button" data-dvx="${i}" aria-label="Remove ${esc(d.name)}">Remove</button>`}</div><div class="dv-dots" role="img" aria-label="${esc(`${kept} of ${d.days} days kept`)}">${dots}</div></li>`;
+    return `<li class="dv"><div class="dv-h"><b>${esc(d.name)}</b><span class="mut">${esc(state)}</span>${d.inferred ? '' : `<button class="lk" type="button" data-dvx="${i}" aria-label="Remove ${esc(d.name)}">Remove</button>`}</div><div class="dv-dots" role="group" aria-label="${esc(`${kept} of ${d.days} days kept`)}">${dots}</div></li>`;
   }).join('') || '<li class="mut">None yet. Start one below and the log form will offer to tag each day.</li>';
   $('dev-start').value ||= td;
 }

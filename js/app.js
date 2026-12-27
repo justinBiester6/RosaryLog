@@ -8,12 +8,13 @@ import { renderMap, bindMap, loadGeo } from './map.js';
 import { initPray } from './pray.js';
 import { renderClock, renderStress } from './charts.js';
 import { initIO } from './io.js';
+import { initTabs, goTab, onTab } from './tabs.js';
 import { feast } from './feasts.js';
 import { initDay, openDay } from './day.js';
 import { renderDiscern, bindDiscern, headerLine, keptOn, applyPrefs } from './discern.js';
 import { renderDevotions, bindDevotions, activeOn, dayOf, fillSelect } from './devotions.js';
 
-let showAll = false, editing = null, touchedM = false;
+let showAll = false, editing = null, touchedM = false, flt = null, hl = null;
 
 const decades = e => (e.mysteries?.length || 0) * 5 * (e.rounds || 1);
 const fill = ms => {
@@ -35,9 +36,10 @@ function render() {
   const L = list(), now = new Date(), td = iso(now), byDate = {};
   L.forEach(e => (byDate[e.date] ??= []).push(e));
   const sug = suggest(now);
-  const fe = feast(td), dv = activeOn(td).map(d => `${d.name}, day ${dayOf(d, td)} of ${d.days}`), hl = headerLine();
+  const fe = feast(td), dv = activeOn(td).map(d => `${d.name}, day ${dayOf(d, td)} of ${d.days}`), hdl = headerLine();
   $('today').innerHTML = `${esc(now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }))} · ${esc(season(now))} · <b>${esc(M[sug][0])} mysteries</b> today`
-    + [fe && fe.name + (fe.kind ? ` · ${fe.kind}` : ''), ...dv, hl].filter(Boolean).map(x => `<span class="feast">${esc(x)}</span>`).join('');
+    + [fe && [fe.name + (fe.kind ? ` · ${fe.kind}` : ''), `data-day="${td}"`], ...dv.map(x => [x, 'data-go="tab:calendar"']), hdl && [hdl, 'data-go="tab:discern"']]
+      .filter(Boolean).map(([x, a]) => `<button type="button" class="feast" ${a}>${esc(x)}</button>`).join('');
   $('add').textContent = byDate[td] ? 'Log another rosary' : "Log today's rosary";
   $('empty').hidden = !(st.ready && !L.length);
   for (const id of ['figs', 'cal', 'keys', 'bytime', 'byset', 'byplace', 'weeks', 'wl']) if (!L.length) $(id).innerHTML = '';
@@ -54,10 +56,10 @@ function render() {
   const span = daysBetween(first, iso(lastDay)) + 1, days = Object.keys(byDate).filter(d => d <= iso(lastDay)).length;
   const totalMin = L.reduce((s, e) => s + dur(e), 0), dec = L.reduce((s, e) => s + decades(e), 0), led = L.reduce((s, e) => s + (e.led?.length || 0), 0);
   const conf = L.filter(e => e.confession?.date).map(e => e.confession.date).sort().pop();
-  const figs = [[days, `of ${span} days prayed since ${niceShort(first)}`], [dec, 'decades'], [`${Math.floor(totalMin / 60)}h ${totalMin % 60}m`, 'in prayer'], [f1(avg(L.map(e => e.focus))), 'average focus of 5']];
-  if (led) figs.push([led, 'mysteries led in a group']);
-  if (conf) { const ago = daysBetween(conf, td); figs.push([niceShort(conf), `last confession · ${ago} day${ago === 1 ? '' : 's'} ago`]); }
-  $('figs').innerHTML = figs.map(([b, s]) => `<div class="fig"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const figs = [[days, `of ${span} days prayed since ${niceShort(first)}`, 'data-go="tab:calendar"'], [dec, 'decades', 'data-go="all"'], [`${Math.floor(totalMin / 60)}h ${totalMin % 60}m`, 'in prayer', 'data-go="tab:patterns"'], [f1(avg(L.map(e => e.focus))), 'average focus of 5', 'data-go="tab:patterns"']];
+  if (led) figs.push([led, 'mysteries led in a group', 'data-go="led"']);
+  if (conf) { const ago = daysBetween(conf, td); figs.push([niceShort(conf), `last confession · ${ago} day${ago === 1 ? '' : 's'} ago`, `data-day="${conf}"`]); }
+  $('figs').innerHTML = figs.map(([b, s, a]) => `<button type="button" class="fig" ${a}><b>${esc(b)}</b><span>${esc(s)}</span></button>`).join('');
 
   /* bead strip: weeks as columns, Monday on top */
   const start = addDays(parse(first), -((parse(first).getDay() + 6) % 7));
@@ -78,32 +80,33 @@ function render() {
       if (es) {
         const ms = [...new Set(es.flatMap(e => e.mysteries || []))], nov = es.some(e => e.devotion);
         const fe = feast(ds), ft = fe ? ` · ${fe.name}` : '';
-        h += `<button class="bead${nov ? ' nov' : ''}" type="button" data-day="${ds}" style="${pos};--c:${fill(ms)}" title="${esc(nice(ds) + ': ' + es.map(mname).join(' + ') + ft)}" aria-label="${esc(nice(ds) + ', ' + es.map(mname).join(' and ') + ft)}"></button>`;
+        h += `<button class="bead${nov ? ' nov' : ''}" type="button" data-day="${ds}" data-ms="${esc(ms.join('|'))}" style="${pos};--c:${fill(ms)}" title="${esc(nice(ds) + ': ' + es.map(mname).join(' + ') + ft)}" aria-label="${esc(nice(ds) + ', ' + es.map(mname).join(' and ') + ft)}"></button>`;
       } else if (ds === td) h += `<button class="bead today" type="button" data-new="${ds}" style="${pos}" aria-label="Log today">+</button>`;
       else h += `<button class="bead none" type="button" data-day="${ds}" style="${pos}" title="${esc(nice(ds))}: no entry" aria-label="${esc(nice(ds))}, no entry"></button>`;
     }
   }
   cal.innerHTML = h;
+  highlight();
   rove(cal.querySelector(`[data-day="${calFocus}"],[data-new="${calFocus}"]`) || [...cal.querySelectorAll('button')].pop());
   const cw = $('calwrap'); cw.scrollLeft = cw.scrollWidth;
   $('calh').textContent = days === span ? `Every day since ${niceShort(first)}` : `${days} of ${span} days since ${niceShort(first)}`;
   const cnt = {};
   L.forEach(e => (e.mysteries || []).forEach(m => cnt[m] = (cnt[m] || 0) + (e.rounds || 1)));
-  $('keys').innerHTML = ORDER.filter(m => cnt[m]).map(m => `<span><i style="--c:${M[m][1]}"></i>${esc(M[m][0])} <b>${cnt[m]}</b></span>`).join('')
-    + (L.some(e => e.devotion) ? `<span><i class="ring"></i>Novena days</span>` : '');
+  $('keys').innerHTML = ORDER.filter(m => cnt[m]).map(m => `<button type="button" data-hl="${esc(m)}" aria-pressed="${hl === m}"><i style="--c:${M[m][1]}"></i>${esc(M[m][0])} <b>${cnt[m]}</b></button>`).join('')
+    + (L.some(e => e.devotion) ? `<button type="button" data-hl="nov" aria-pressed="${hl === 'nov'}"><i class="ring"></i>Novena days</button>` : '')
+    + (hl ? `<button type="button" class="lk" data-go="${hl === 'nov' ? 'nov' : 'm:' + esc(hl)}">See these entries</button>` : '');
 
   /* insights */
   const bars = (groups, el) => {
     const g = groups.filter(x => x.v.length), best = Math.max(...g.map(x => avg(x.v)));
-    $(el).innerHTML = g.map(x => { const a = avg(x.v); return `<div class="row${a === best ? ' hi' : ''}"><span>${esc(x.k)}</span><span class="tr"><i style="width:${a / 5 * 100}%"></i></span><span><b>${f1(a)}</b> <small>×${x.v.length}</small></span></div>`; }).join('');
+    $(el).innerHTML = g.map(x => { const a = avg(x.v); return `<button type="button" class="row${a === best ? ' hi' : ''}" data-go="${esc(x.go)}" aria-label="${esc(`${x.k}: focus ${f1(a)} over ${x.v.length}. Show these entries`)}"><span>${esc(x.k)}</span><span class="tr"><i style="width:${a / 5 * 100}%"></i></span><span><b>${f1(a)}</b> <small>×${x.v.length}</small></span></button>`; }).join('');
   };
-  const tg = TOD.map((k, i) => ({ k, i, v: L.filter(e => tod(e) === i).map(e => e.focus) }));
+  const tg = TOD.map((k, i) => ({ k, i, go: 'tod:' + i, v: L.filter(e => tod(e) === i).map(e => e.focus) }));
   bars(tg, 'bytime');
-  bars([{ k: 'Adoration', v: L.filter(e => e.adoration).map(e => e.focus) }, { k: 'With a group', v: L.filter(e => e.group).map(e => e.focus) },
-    { k: 'Led a mystery', v: L.filter(e => e.led?.length).map(e => e.focus) }, { k: 'On my own', v: L.filter(e => !e.adoration && !e.group).map(e => e.focus) }], 'byset');
+  bars(Object.entries(SETS).map(([go, [k, f]]) => ({ k, go: 'set:' + go, v: L.filter(f).map(e => e.focus) })), 'byset');
   const pl = {};
   L.forEach(e => { if (e.place) (pl[e.place] ??= []).push(e.focus); });
-  bars(Object.entries(pl).filter(([, v]) => v.length >= 3).sort((a, b) => avg(b[1]) - avg(a[1])).map(([k, v]) => ({ k: cap(k), v })), 'byplace');
+  bars(Object.entries(pl).filter(([, v]) => v.length >= 3).sort((a, b) => avg(b[1]) - avg(a[1])).map(([k, v]) => ({ k: cap(k), go: 'place:' + k, v })), 'byplace');
   const tq = tg.filter(x => x.v.length >= 3).sort((a, b) => avg(b.v) - avg(a.v));
   $('insh').textContent = tq.length > 1 ? `Focus runs highest ${TODP[tq[0].i]} (${f1(avg(tq[0].v))}) and lowest ${TODP[tq.at(-1).i]} (${f1(avg(tq.at(-1).v))})` : 'Where and when you pray best';
 
@@ -112,7 +115,7 @@ function render() {
   let wh = '', wl = '', lm = -1;
   for (let w = 0; w < W; w++) {
     const a = avg(wk[w] || []), d = addDays(start, w * 7);
-    wh += `<div class="wk" title="Week of ${esc(nice(iso(d)))}: ${wk[w] ? f1(a) : 'no entries'}">${wk[w] ? `<b>${f1(a)}</b><i style="height:${a / 5 * 100}%"></i>` : ''}</div>`;
+    wh += wk[w] ? `<button type="button" class="wk" data-go="week:${iso(d)}" title="Week of ${esc(nice(iso(d)))}: ${f1(a)}" aria-label="Week of ${esc(nice(iso(d)))}: focus ${f1(a)}. Show these entries"><b>${f1(a)}</b><i style="height:${a / 5 * 100}%"></i></button>` : `<div class="wk"></div>`;
     const m = addDays(d, 6).getMonth();
     wl += `<span>${m !== lm ? esc(addDays(d, 6).toLocaleDateString(undefined, { month: 'short' })) : ''}</span>`; lm = m;
   }
@@ -121,14 +124,16 @@ function render() {
 
 function table() {
   const q = $('q').value.trim().toLowerCase(), fm = $('fm').value;
-  let L = list().reverse().filter(e => (!fm || (e.mysteries || []).includes(fm)) && (!q || [e.place, e.massPlace, e.mass && churchOf(e).n, cityName(cityOf(e.place)), e.note, e.devotion, e.confession?.priest, mname(e), nice(e.date)].join(' ').toLowerCase().includes(q)));
+  let L = list().reverse().filter(e => (!flt || flt.test(e)) && (!fm || (e.mysteries || []).includes(fm)) && (!q || [e.place, e.massPlace, e.mass && churchOf(e).n, cityName(cityOf(e.place)), e.note, e.devotion, e.confession?.priest, mname(e), nice(e.date)].join(' ').toLowerCase().includes(q)));
   const n = L.length;
-  if (!showAll && !q && !fm) L = L.slice(0, 30);
+  if (!showAll && !q && !fm && !flt) L = L.slice(0, 30);
+  $('fchip').hidden = !flt;
+  if (flt) $('fchip-t').textContent = `${flt.label} · ${n === 1 ? '1 entry' : n + ' entries'}`;
   $('more').hidden = L.length === n; $('more').textContent = `Show all ${n}`;
   $('rows').innerHTML = L.map(e => {
     const tags = [e.forDirection && 'for direction', e.adoration && 'adoration', e.group && 'group', e.led?.length && `led ${e.led.join(', ')}`, e.devotion, e.confession && 'confession', e.note].filter(Boolean);
     const ch = e.mass ? churchOf(e) : null;
-    return `<tr><td>${esc(nice(e.date))}</td><td>${(e.mysteries || []).map(m => `<i class="dot" style="--c:${mcolor(m)}"></i>`).join('')}${esc(mname(e))}</td><td>${esc(t12(e.start))}–${esc(t12(e.end))}<br><span class="tag">${dur(e)} min${e.afterMidnight ? ' · after midnight' : ''}</span></td><td>${esc(cap(e.place))}${tags.length ? `<br>${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}` : ''}</td><td>${esc(e.focus)}</td><td>${esc(e.stress)}</td><td>${ch ? `${esc(t12(e.mass))}<br><span class="tag">${esc(ch.n)}${ch.extra ? esc(' · ' + ch.extra) : ''}</span>` : '—'}</td><td><button class="ed" type="button" data-id="${esc(e.id)}">Edit</button></td></tr>`;
+    return `<tr data-day="${esc(e.date)}" title="Open ${esc(nice(e.date))}"><td>${esc(nice(e.date))}</td><td>${(e.mysteries || []).map(m => `<i class="dot" style="--c:${mcolor(m)}"></i>`).join('')}${esc(mname(e))}</td><td>${esc(t12(e.start))}–${esc(t12(e.end))}<br><span class="tag">${dur(e)} min${e.afterMidnight ? ' · after midnight' : ''}</span></td><td>${esc(cap(e.place))}${tags.length ? `<br>${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}` : ''}</td><td>${esc(e.focus)}</td><td>${esc(e.stress)}</td><td>${ch ? `${esc(t12(e.mass))}<br><span class="tag">${esc(ch.n)}${ch.extra ? esc(' · ' + ch.extra) : ''}</span>` : '—'}</td><td><button class="ed" type="button" data-id="${esc(e.id)}">Edit</button></td></tr>`;
   }).join('') || `<tr><td colspan="8">${st.ready && !list().length ? 'No entries yet.' : 'No entries match.'}</td></tr>`;
 }
 
@@ -269,10 +274,61 @@ $('cal').addEventListener('keydown', ev => {
 });
 $('cal').addEventListener('focusin', ev => { if (ev.target.matches('button')) rove(ev.target); });
 
+/* ---------- going somewhere from a chart, figure or list ---------- */
+const SETS = {
+  ado: ['Adoration', e => e.adoration], grp: ['With a group', e => e.group],
+  led: ['Led a mystery', e => e.led?.length], own: ['On my own', e => !e.adoration && !e.group],
+};
+const hourLabel = h => `${t12(pad(h) + ':00')}–${t12(pad((h + 1) % 24) + ':00')}`;
+function filterFor(key) {
+  const [k, ...rest] = key.split(':'), a = rest.join(':');
+  switch (k) {
+    case 'all': return null;
+    case 'led': return ['Mysteries you led', e => e.led?.length];
+    case 'nov': return ['Novena days', e => e.devotion];
+    case 'm': return [`${M[a]?.[0] || cap(a)} mysteries`, e => (e.mysteries || []).includes(a)];
+    case 'tod': return [`${TOD[+a]} rosaries`, e => e.start && tod(e) === +a];
+    case 'set': return [SETS[a][0], SETS[a][1]];
+    case 'place': return [`At ${cap(a)}`, e => e.place === a];
+    case 'town': return [`In ${cityName(a)}`, e => cityOf(e.place) === a];
+    case 'mtown': return [`Mass in ${cityName(a)}`, e => e.mass && churchOf(e).c === a];
+    case 'church': return [`Mass at ${a}`, e => e.mass && churchOf(e).full === a];
+    case 'hour': return [`Begun ${hourLabel(+a)}`, e => e.start && +e.start.slice(0, 2) === +a];
+    case 'mass': return [`Mass at ${t12(a)}`, e => e.mass === a];
+    case 'fs': { const [f, s] = a.split(',').map(Number); return [`Focus ${f}, stress ${s}`, e => e.focus === f && e.stress === s]; }
+    case 'week': { const end = iso(addDays(parse(a), 6)); return [`Week of ${niceShort(a)}`, e => e.date >= a && e.date <= end]; }
+    case 'since': return [`Since ${niceShort(a)}`, e => e.date > a];
+    case 'dir': return ['To bring to direction', e => e.forDirection];
+    default: return undefined;
+  }
+}
+export function go(key) {
+  if (key.startsWith('tab:')) return goTab(key.slice(4));
+  const f = filterFor(key);
+  if (f === undefined) return;
+  flt = f && { label: f[0], test: f[1] };
+  $('q').value = ''; $('fm').value = '';
+  goTab('entries');
+  table();
+}
+function highlight() {
+  for (const b of $('cal').querySelectorAll('.bead')) {
+    const on = !hl || (hl === 'nov' ? b.classList.contains('nov') : (b.dataset.ms || '').split('|').includes(hl));
+    b.classList.toggle('dim', !on);
+  }
+}
+$('fchip-x').addEventListener('click', () => { flt = null; table(); $('q').focus(); });
+/* chart marks that are focusable act on Enter and Space */
+document.addEventListener('keydown', ev => {
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('svg [data-go],svg [data-day]')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+});
+
 /* ---------- page events ---------- */
 document.addEventListener('click', ev => {
-  const b = ev.target.closest('[data-id],[data-new],[data-day]');
+  const b = ev.target.closest('[data-id],[data-new],[data-day],[data-go],[data-hl]');
   if (!b || b.closest('dialog')) return;
+  if (b.dataset.hl) { hl = hl === b.dataset.hl ? null : b.dataset.hl; render(); return; }
+  if (b.dataset.go) return go(b.dataset.go);
   if (b.dataset.day) openDay(b.dataset.day);
   else if (b.dataset.id) open(b.dataset.id); else open(null, b.dataset.new);
 });
@@ -300,6 +356,8 @@ bindMap();
 initPray(open);
 initIO();
 initDay(open, mname);
+initTabs();
+onTab(name => { if (name === 'calendar') { const cw = $('calwrap'); cw.scrollLeft = cw.scrollWidth; } });
 bindDevotions();
 bindDiscern();
 onChange(render);

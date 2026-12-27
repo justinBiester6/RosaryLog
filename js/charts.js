@@ -25,7 +25,7 @@ export function renderClock(L) {
   hc0.forEach((n, h) => {
     if (!n) return;
     const [x0, y0] = pt(r1 + 6, ang(h * 60)), [x1, y1] = pt(r1 + 6, ang(h * 60 + 60));
-    o += `<path d="M0,0L${x0},${y0}A${r1 + 6},${r1 + 6} 0 0 1 ${x1},${y1}Z" class="ck-sec" fill-opacity="${(.08 + n / hm0 * .32).toFixed(2)}"><title>${n} began ${hourName(h)}–${hourName((h + 1) % 24)}</title></path>`;
+    o += `<path d="M0,0L${x0},${y0}A${r1 + 6},${r1 + 6} 0 0 1 ${x1},${y1}Z" class="ck-sec" data-go="hour:${h}" tabindex="0" role="button" aria-label="${n} began ${hourName(h)} to ${hourName((h + 1) % 24)}. Show them" fill-opacity="${(.08 + n / hm0 * .32).toFixed(2)}"><title>${n} began ${hourName(h)}–${hourName((h + 1) % 24)} · tap to list them</title></path>`;
   });
   for (let h = 0; h < 24; h++) {
     const a = ang(h * 60), [x0, y0] = pt(r1 + 4, a), [x1, y1] = pt(r1 + (h % 3 ? 9 : 14), a);
@@ -39,7 +39,7 @@ export function renderClock(L) {
     if (!e.start || !e.end) return;
     const r = N === 1 ? (r0 + r1) / 2 : r0 + i / (N - 1) * (r1 - r0);
     const c = mcolor((e.mysteries || [])[0]);
-    o += `<path d="${arc(r, mins(e.start), mins(e.end))}" stroke="${c}" stroke-width="${sw}" class="ck-arc"><title>${esc(nice(e.date))}: ${esc((e.mysteries || []).map(m => M[m]?.[0] || m).join(', '))}, ${esc(t12(e.start))}–${esc(t12(e.end))}</title></path>`;
+    o += `<path d="${arc(r, mins(e.start), mins(e.end))}" stroke="${c}" stroke-width="${sw}" class="ck-arc" data-day="${esc(e.date)}"><title>${esc(nice(e.date))}: ${esc((e.mysteries || []).map(m => M[m]?.[0] || m).join(', '))}, ${esc(t12(e.start))}–${esc(t12(e.end))}</title></path>`;
   });
   // Mass times as a ring of ticks just outside the clock face
   const mt = {};
@@ -47,7 +47,7 @@ export function renderClock(L) {
   const mx = Math.max(1, ...Object.values(mt));
   for (const [t, n] of Object.entries(mt)) {
     const a = ang(mins(t)), [x0, y0] = pt(r1 + 16, a), [x1, y1] = pt(r1 + 16 + 4 + n / mx * 14, a);
-    o += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="ck-mass"><title>Mass at ${esc(t12(t))}: ${n}</title></line>`;
+    o += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="ck-mass" data-go="mass:${esc(t)}"><title>Mass at ${esc(t12(t))}: ${n} · tap to list</title></line>`;
   }
   // most common starting hour
   const hc = Array(24).fill(0);
@@ -61,7 +61,7 @@ export function renderClock(L) {
   const eve = L.filter(e => e.start && +e.start.slice(0, 2) >= 17 && +e.start.slice(0, 2) < 22).length;
   const late = L.filter(e => e.start && (+e.start.slice(0, 2) >= 22 || +e.start.slice(0, 2) < 4)).length;
   $('clockh').textContent = after >= 3 ? `${after} of ${N} rosaries began within 90 minutes after Mass` : 'When you pray';
-  $('clockp').textContent = `Each arc is one rosary, from start to finish, oldest at the centre. ${eve} began in the evening and ${late} late at night. The ticks outside mark Mass times.`;
+  $('clockp').textContent = `Each arc is one rosary, from start to finish, oldest at the centre. ${eve} began in the evening and ${late} late at night. The ticks outside mark Mass times. Tap an hour, an arc or a tick to see those rosaries.`;
 }
 
 export function renderStress(L) {
@@ -73,7 +73,7 @@ export function renderStress(L) {
     h += `<span class="sg-y">${f}</span>`;
     for (let s = 1; s <= 5; s++) {
       const n = c[`${f}:${s}`] || 0, d = n ? 18 + Math.sqrt(n / mx) * 82 : 0;
-      h += `<span class="sg-c" title="Focus ${f}, stress ${s}: ${n}">${n ? `<i style="width:${d}%;height:${d}%"></i><b>${n}</b>` : ''}</span>`;
+      h += n ? `<button type="button" class="sg-c" data-go="fs:${f},${s}" title="Focus ${f}, stress ${s}: ${n}" aria-label="Focus ${f}, stress ${s}: ${n}. Show them"><i style="width:${d}%;height:${d}%"></i><b>${n}</b></button>` : `<span class="sg-c"></span>`;
     }
   }
   h += '<span></span>' + [1, 2, 3, 4, 5].map(s => `<span class="sg-x">${s}</span>`).join('');

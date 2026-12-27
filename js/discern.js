@@ -65,7 +65,7 @@ export function renderDiscern() {
     L.some(e => e.adoration) && `adoration ${plural(L.filter(e => e.adoration).length, 'time')}`,
     L.some(e => e.confession) && `confession ${L.filter(e => e.confession).map(e => niceShort(e.date)).join(', ')}`,
   ].filter(Boolean) : ['No rosaries logged in this time.'];
-  $('sd-since').innerHTML = `<h4>${last ? `Since ${esc(niceShort(last.date))}` : 'The last 30 days'}</h4><p>${esc(facts.join(' · '))}</p>`;
+  $('sd-since').innerHTML = `<h4>${last ? `Since ${esc(niceShort(last.date))}` : 'The last 30 days'}</h4><p>${esc(facts.join(' · '))}</p>${L.length ? `<button type="button" class="lk" data-go="since:${from}">See these rosaries</button>` : ''}`;
 
   /* things to bring up */
   const items = (D().items || []).filter(i => !i.done);
@@ -84,7 +84,7 @@ export function renderDiscern() {
   $('pd-list').innerHTML = ds.map(d => {
     const n = d.next ? daysBetween(td, d.next) : null;
     const date = d.yearly ? parse(d.date).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) + ', every year' : nice(d.date) + ', ' + d.date.slice(0, 4);
-    return `<li><span><b>${esc(d.name)}</b><small>${esc(date)}</small></span><span class="pd-n${n == null ? ' mut' : ''}">${n == null ? 'passed' : esc(when(n))}</span><button class="lk" type="button" data-pdx="${d.i}" aria-label="Remove ${esc(d.name)}">Remove</button></li>`;
+    return `<li><span>${d.next ? `<button type="button" class="pdb" data-day="${d.next}"><b>${esc(d.name)}</b></button>` : `<b>${esc(d.name)}</b>`}<small>${esc(date)}</small></span><span class="pd-n${n == null ? ' mut' : ''}">${n == null ? 'passed' : esc(when(n))}</span><button class="lk" type="button" data-pdx="${d.i}" aria-label="Remove ${esc(d.name)}">Remove</button></li>`;
   }).join('') || '<li class="mut">Patron saints, sacrament anniversaries, retreats or dates ahead.</li>';
 
   $('op-cal').checked = !!st.prefs?.orderCalendar;
