@@ -85,7 +85,7 @@ function csv() {
 function backup() {
   const entries = {};
   for (const e of list()) { const { id, ...d } = e; entries[id] = d; }
-  return JSON.stringify({ app: 'rosary-log', version: 1, exported: new Date().toISOString(), entries, places: st.places, settings: st.settings, devotions: st.devotions, direction: st.direction, days: st.days, prefs: st.prefs, reading: st.reading, readLog: st.readLog, readNotes: st.readNotes }, null, 1);
+  return JSON.stringify({ app: 'rosary-log', version: 1, exported: new Date().toISOString(), entries, places: st.places, settings: st.settings, devotions: st.devotions, direction: st.direction, days: st.days, prefs: st.prefs, reading: st.reading, readLog: st.readLog, readNotes: st.readNotes, notebook: st.notebook }, null, 1);
 }
 async function save(filename, data) {
   if (!downloads) { toast('Downloads aren’t available in this view'); return; }
@@ -125,7 +125,7 @@ async function readFile(f) {
     const j = JSON.parse(await f.text());
     if (j.app !== 'rosary-log' || typeof j.entries !== 'object') throw new Error('not a backup');
     preview = Object.entries(j.entries).map(([id, e]) => ({ id, entry: e, dup: !!st.E[id] || existsLike(e), warns: [] }));
-    preview.meta = { places: j.places, settings: j.settings, devotions: j.devotions, direction: j.direction, days: j.days, prefs: j.prefs, reading: j.reading, readLog: j.readLog, readNotes: j.readNotes };
+    preview.meta = { places: j.places, settings: j.settings, devotions: j.devotions, direction: j.direction, days: j.days, prefs: j.prefs, reading: j.reading, readLog: j.readLog, readNotes: j.readNotes, notebook: j.notebook };
     showPreview();
   } catch { $('imp-prev').innerHTML = '<p class="bad">That file isn’t a Rosary log backup.</p>'; preview = []; $('imp-go').disabled = true; }
 }
@@ -149,6 +149,7 @@ async function commit() {
     if (m?.reading && !Object.keys(st.reading || {}).length) { st.reading = m.reading; await st.db.doc('meta/reading').set(m.reading); }
     if (m?.readLog?.length && !(st.readLog || []).length) { st.readLog = m.readLog; await st.db.doc('meta/reading-log').set({ log: m.readLog }); }
     if (m?.readNotes?.length && !(st.readNotes || []).length) { st.readNotes = m.readNotes; await st.db.doc('meta/reading-notes').set({ notes: m.readNotes }); }
+    if (m?.notebook?.length && !(st.notebook || []).length) { st.notebook = m.notebook; await st.db.doc('meta/notebook').set({ entries: m.notebook }); }
     if (m?.devotions?.length && !(st.devotions || []).length) { st.devotions = m.devotions; await st.db.doc('meta/devotions').set({ list: m.devotions }); }
     $('imp').close(); changed();
     toast(`Added ${ids.length} entr${ids.length === 1 ? 'y' : 'ies'}`, async () => {

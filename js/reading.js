@@ -1,4 +1,4 @@
-// The Reading tab: today's portions across five tracks, a timeline that
+// The Reading tab: Scripture with the Church (see lectio.js), today's portions across the tracks, a timeline that
 // moves when the reader does, a guide to each book and saved lines.
 //
 // meta/reading:       { books: { id: { pos, total, target, paused, done, … } }, order, pace, light, milestones: [{ name, month }] }
@@ -10,12 +10,15 @@ import { st, changed } from './state.js';
 import { TRACKS, books, order, assign, project, label, unitName, minutes } from './books.js';
 import { addDirectionItem } from './discern.js';
 import { feast } from './feasts.js';
+import { renderRhythm, rhythmDone, rhythmOn, RHYTHM } from './lectio.js';
 
 const R = () => st.reading || {};
 const LOG = () => st.readLog || [];
 const NOTES = () => st.readNotes || [];
-export const pace = () => ({ scripture: 1, epistles: 1, ot: 1, main: 8, devotional: 5, dante: 1, summa: 2, ...(R().pace || {}) });
+export const pace = () => ({ linear: false, study: 1, scripture: 1, epistles: 1, ot: 1, main: 8, devotional: 5, dante: 1, summa: 2, ...(R().pace || {}) });
 let openId = null;
+/* tracks in use: reading straight through is optional */
+const TK = () => Object.keys(TRACKS).filter(t => !TRACKS[t].linear || pace().linear);
 /* a date, with the year when it isn't this year */
 const niceD = ds => parse(ds).toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(ds.slice(0, 4) !== today().slice(0, 4) ? { year: 'numeric' } : {}) });
 
@@ -30,18 +33,20 @@ const saveLog = next => save('meta/reading-log', 'readLog', next, x => ({ log: x
 const saveNotes = next => save('meta/reading-notes', 'readNotes', next, x => ({ notes: x }));
 const patchBook = (id, patch) => { const r = R(); return { ...r, books: { ...(r.books || {}), [id]: { ...(r.books?.[id] || {}), ...patch } } }; };
 
+const PACES = ['study', 'scripture', 'epistles', 'ot', 'main', 'devotional', 'dante', 'summa'];
+
 /* ---------- today ---------- */
 export function todayPlan(ds = today()) {
   const B = books(R()), O = order(R(), B), light = R().light === ds;
-  return Object.keys(TRACKS).map(t => {
+  return TK().map(t => {
     const done = LOG().filter(l => l.date === ds && l.track === t);
     return { t, done, a: assign(t, O[t], B, pace(), ds, light), B };
   }).filter(x => x.a || x.done.length);
 }
-export const readOn = ds => LOG().filter(l => l.date === ds).map(l => { const b = books(R())[l.id]; return b ? `${b.title}: ${label(b, l.from, l.to)}` : ''; }).filter(Boolean);
+export const readOn = ds => [...rhythmOn(ds), ...LOG().filter(l => l.date === ds && l.track !== 'rhythm').map(l => { const b = books(R())[l.id]; return b ? `${b.title}: ${label(b, l.from, l.to)}` : ''; }).filter(Boolean)];
 export function headerReading() {
-  const p = todayPlan(), n = p.filter(x => x.done.length).length;
-  return p.length ? `Reading: ${n} of ${p.length} done today` : '';
+  const p = todayPlan(), n = p.filter(x => x.done.length).length + rhythmDone(today()).size, m = p.length + RHYTHM.length;
+  return `Prayer and reading: ${n} of ${m} today`;
 }
 
 async function markRead(t, to) {
@@ -59,6 +64,7 @@ async function markRead(t, to) {
 /* ---------- render ---------- */
 export function renderReading() {
   if (!$('rd-today')) return;
+  renderRhythm();
   const td = today(), P = todayPlan(), light = R().light === td;
   const B = books(R()), O = order(R(), B);
   let mins = 0;
@@ -95,7 +101,9 @@ export function renderReading() {
   renderLibrary(B, O);
   renderNotes(B);
   const pc = pace();
-  for (const k of ['scripture', 'epistles', 'ot', 'main', 'devotional', 'dante', 'summa']) if (document.activeElement !== $('pc-' + k)) $('pc-' + k).value = pc[k];
+  for (const k of PACES) if (document.activeElement !== $('pc-' + k)) $('pc-' + k).value = pc[k];
+  $('pc-linear').checked = !!pc.linear;
+  for (const k of ['scripture', 'epistles', 'ot']) $('pc-' + k).closest('label').hidden = !pc.linear;
   renderMilestones();
   if (openId && $('bk').open) fillBook(openId);
 }
@@ -112,7 +120,7 @@ function renderTimeline(B, O) {
   if (!all.length) { $('tl').innerHTML = ''; return; }
   const first = [td, ...all.map(s => s.start)].sort()[0], last = [...all.map(s => s.end), ...(R().milestones || []).map(m => m.month + '-28')].sort().at(-1);
   const m0 = parse(first.slice(0, 7) + '-01'), months = (parse(last).getFullYear() - m0.getFullYear()) * 12 + parse(last).getMonth() - m0.getMonth() + 2;
-  const MW = 46, ROW = 44, TOP = 46, W = months * MW, H = TOP + Object.keys(TRACKS).length * ROW + 8;
+  const MW = 46, ROW = 44, TOP = 46, W = months * MW, H = TOP + TK().length * ROW + 8;
   const x = ds => { const d = parse(ds); const mi = (d.getFullYear() - m0.getFullYear()) * 12 + d.getMonth() - m0.getMonth(); const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return (mi + (d.getDate() - 1) / dim) * MW; };
   let o = '';
   for (let i = 0; i < months; i++) {
@@ -130,7 +138,7 @@ function renderTimeline(B, O) {
     const X = x(ds);
     o += `<g class="tl-ms"><line x1="${X}" y1="${TOP - 4}" x2="${X}" y2="${H}"/><circle cx="${X}" cy="${TOP - 4}" r="4"/><title>${esc(n)} · ${esc(nice(ds))}</title></g>`;
   });
-  Object.keys(TRACKS).forEach((t, r) => {
+  TK().forEach((t, r) => {
     const y = TOP + r * ROW + 8;
     for (const id of O[t]) {
       const s = spans[id]; if (!s) continue;
@@ -145,7 +153,7 @@ function renderTimeline(B, O) {
   o += `<line x1="${T}" y1="${TOP - 10}" x2="${T}" y2="${H}" class="tl-today"/><text x="${T + 4}" y="${H - 2}" class="tl-tt">today</text>`;
   $('tl').setAttribute('viewBox', `0 0 ${W} ${H}`); $('tl').setAttribute('width', W); $('tl').setAttribute('height', H);
   $('tl').innerHTML = o;
-  $('tl-rows').innerHTML = `<span style="height:${TOP}px"></span>` + Object.entries(TRACKS).map(([t, v]) => `<span style="height:${ROW}px;--tc:var(--t-${t})"><i></i>${esc(v.name)}</span>`).join('');
+  $('tl-rows').innerHTML = `<span style="height:${TOP}px"></span>` + TK().map(t => [t, TRACKS[t]]).map(([t, v]) => `<span style="height:${ROW}px;--tc:var(--t-${t})"><i></i>${esc(v.name)}</span>`).join('');
   const P0 = Object.values(spans).map(s => s.end).sort().at(-1);
   $('tl-sub').textContent = `At this pace the list runs to about ${parse(P0).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}. Change a pace or a book's place and the timeline moves. Tap a bar for the book.`;
   if (!$('tlwrap').dataset.scrolled) { $('tlwrap').scrollLeft = Math.max(0, T - 40); $('tlwrap').dataset.scrolled = '1'; }
@@ -154,7 +162,7 @@ function renderTimeline(B, O) {
 /* ---------- library ---------- */
 function renderLibrary(B, O) {
   const td = today(), P = project(B, O, pace(), td);
-  $('rd-lib').innerHTML = Object.entries(TRACKS).map(([t, v]) => {
+  $('rd-lib').innerHTML = TK().map(t => [t, TRACKS[t]]).map(([t, v]) => {
     const rows = O[t].map((id, i) => {
       const b = B[id], pct = Math.round(b.pos / b.total * 100), fin = b.pos >= b.total, cur = !fin && !b.paused && O[t].find(x => !B[x].paused && B[x].pos < B[x].total) === id;
       const st8 = fin ? `Finished${b.done ? ' ' + niceD(b.done) : ''}` : b.paused ? 'Paused' : cur ? `${b.pos ? label(b, b.pos - 1, b.pos) + ' of ' + b.total + ' · ' : ''}finishing about ${P[id]?.end ? niceD(P[id].end) : '—'}` : P[id] ? `Starts about ${niceD(P[id].start)}` : '';
@@ -223,7 +231,11 @@ export function bindReading() {
     await saveR({ ...R(), light: on ? today() : '' });
     toast(on ? 'A lighter day: half the main book, and the slow tracks rest' : 'Back to the usual plan');
   });
-  for (const k of ['scripture', 'epistles', 'ot', 'main', 'devotional', 'dante', 'summa']) $('pc-' + k).addEventListener('change', async () => {
+  $('pc-linear').addEventListener('change', async () => {
+    if (!st.db) return;
+    await saveR({ ...R(), pace: { ...pace(), linear: $('pc-linear').checked } });
+  });
+  for (const k of PACES) $('pc-' + k).addEventListener('change', async () => {
     const v = Math.round(+$('pc-' + k).value);
     if (!(v >= 1 && v <= 200) || !st.db) return;
     await saveR({ ...R(), pace: { ...pace(), [k]: v } });

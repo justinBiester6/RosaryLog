@@ -12,6 +12,7 @@ const PAUL = parts([['Romans', 16], ['1 Corinthians', 16], ['2 Corinthians', 13]
 const LETTERS = parts([['Hebrews', 13], ['James', 5], ['1 Peter', 5], ['2 Peter', 3], ['1 John', 5], ['2 John', 1], ['3 John', 1], ['Jude', 1]]);
 const one = (name, n) => parts([[name, n]]);
 const NAMED = {
+  aqjohn: one('John', 21), aqromans: one('Romans', 16), aqmatthew: one('Matthew', 28),
   gospels: GOSPELS, paul: PAUL, letters: LETTERS, revelation: one('Revelation', 22),
   genesis: one('Genesis', 50), exodus: one('Exodus', 40), samuel1: one('1 Samuel', 31), jonah: one('Jonah', 4),
   wisdom: one('Wisdom', 19), isaiah: one('Isaiah', 66), jeremiah: one('Jeremiah', 52), psalms: one('Psalm', 150),
@@ -44,18 +45,34 @@ const NAMED = {
 
 /* tracks run side by side; each reads one book at a time, in order */
 export const TRACKS = {
-  scripture: { name: 'Gospels', days: [0, 1, 2, 3, 4, 5, 6], note: 'A chapter a day' },
-  epistles: { name: 'Letters', days: [0, 1, 2, 3, 4, 5, 6], note: 'A chapter a day, alongside the Gospels' },
-  ot: { name: 'Old Testament', days: [0, 1, 2, 3, 4, 5, 6], note: 'A chapter a day, beginning with the great callings' },
+  study: { name: 'Thomistic study', days: [2, 4], note: 'Tuesdays and Thursdays: a book of Scripture with St. Thomas\u2019s commentary' },
+  scripture: { name: 'Gospels', days: [0, 1, 2, 3, 4, 5, 6], note: 'A chapter a day', linear: true },
+  epistles: { name: 'Letters', days: [0, 1, 2, 3, 4, 5, 6], note: 'A chapter a day, alongside the Gospels', linear: true },
+  ot: { name: 'Old Testament', days: [0, 1, 2, 3, 4, 5, 6], note: 'A chapter a day, beginning with the great callings', linear: true },
   devotional: { name: 'Devotional', days: [0, 1, 2, 3, 4, 5, 6], note: 'A short, slow portion a day' },
   main: { name: 'Main book', days: [0, 1, 2, 3, 4, 5, 6], note: 'Pages a day, one book at a time' },
   dante: { name: 'Poetry', days: [0, 3], note: 'A canto on Sundays and Wednesdays' },
   summa: { name: 'Summa', days: [6], note: 'Questions on Saturdays' },
 };
 /* minutes per unit, for the day's estimate */
-const MIN = { chapter: 5, ichapter: 4, page: 1.5, canto: 12, question: 15 };
+const MIN = { chapter: 5, ichapter: 4, page: 1.5, canto: 12, question: 15, study: 40 };
 
 export const CATALOG = [
+  { id: 'aq-john', title: 'The Gospel of John, with St. Thomas\u2019s Commentary', author: 'St. Thomas Aquinas', track: 'study', unit: 'study', total: 21, named: 'aqjohn', per: 1,
+    why: 'St. Thomas was first a Master of the Sacred Page: lecturing on Scripture was his daily work, and the Summa served it. His lectures on John are among his best loved, and John is the Gospel of the Word made flesh.',
+    how: 'Read the chapter of John slowly first, then St. Thomas\u2019s lectures on it. Keep the Catena Aurea nearby for the Fathers on the same verses. Write one insight in the Preacher\u2019s Notebook.',
+    watch: 'How he moves from the letter of the text to its meaning for faith, and how often he quotes the Fathers.',
+    ask: 'What has studying this Gospel with St. Thomas taught me about how to pray it?' },
+  { id: 'aq-romans', title: 'Romans, with St. Thomas\u2019s Commentary', author: 'St. Thomas Aquinas', track: 'study', unit: 'study', total: 16, named: 'aqromans', per: 1,
+    why: 'St. Paul is central to Dominican preaching, and Romans is his fullest letter on grace and faith. St. Thomas commented on every letter of Paul.',
+    how: 'A chapter of Romans, then the commentary on it. Note where St. Thomas draws a distinction you could use in preaching.',
+    watch: 'Grace, faith and the law, and how carefully he reads each phrase.',
+    ask: 'What does Romans teach me about grace in my own discernment?' },
+  { id: 'aq-matthew', title: 'The Gospel of Matthew, with St. Thomas\u2019s Commentary and the Catena Aurea', author: 'St. Thomas Aquinas', track: 'study', unit: 'study', total: 28, named: 'aqmatthew', per: 1,
+    why: 'Tradition says St. Dominic carried the Gospel of Matthew and the letters of St. Paul wherever he walked. Here St. Thomas\u2019s commentary and the Fathers gathered in his Catena Aurea read Matthew with you.',
+    how: 'A chapter of Matthew, the Catena on it, then the commentary. The Sermon on the Mount (chapters 5\u20137) deserves extra sessions.',
+    watch: 'How the Fathers disagree, and how St. Thomas gathers their readings.',
+    ask: 'Which word of Matthew would I want to carry with me, as Dominic did?' },
   { id: 'gospels', title: 'The Gospels and Acts', author: 'Scripture', track: 'scripture', unit: 'chapter', total: 117, named: 'gospels', per: 1,
     why: 'The Order of Preachers exists to preach the Word; the Gospels and Acts come first. Acts shows the first preachers at work.',
     how: 'One chapter, slowly. Read it once straight through, then again looking for one line to carry through the day (lectio divina).',
@@ -305,6 +322,7 @@ export const CATALOG = [
 ];
 
 export const DEFAULT_ORDER = {
+  study: ['aq-john', 'aq-romans', 'aq-matthew'],
   scripture: ['gospels'],
   epistles: ['paul', 'letters', 'revelation'],
   ot: ['genesis', 'exodus', 'samuel1', 'jonah', 'wisdom', 'isaiah', 'jeremiah', 'psalms',
@@ -340,7 +358,7 @@ export function label(b, from, to) {
   const u = b.unit === 'page' ? 'pp.' : b.unit + 's';
   return to - from <= 1 ? `${b.unit === 'page' ? 'p.' : b.unit} ${from + 1}` : `${u} ${from + 1}–${Math.min(to, b.total)}`;
 }
-export const unitName = (b, n) => ({ page: 'page', chapter: 'chapter', ichapter: 'chapter', canto: 'canto', question: 'question' }[b.unit] || 'part') + (n === 1 ? '' : 's');
+export const unitName = (b, n) => ({ page: 'page', chapter: 'chapter', ichapter: 'chapter', study: 'chapter', canto: 'canto', question: 'question' }[b.unit] || 'part') + (n === 1 ? '' : 's');
 export const minutes = (b, n) => Math.round((MIN[b.unit] || 1.5) * n);
 
 /* ---------- the plan ---------- */
@@ -359,10 +377,11 @@ export const perDay = (b, pace) => b.per ?? (b.track === 'main' ? pace.main : b.
 /* What to read on day ds for one track, given where each book stands. light halves the main book and rests the slow tracks. */
 export function assign(t, ids, B, pace, ds, light = false) {
   if (!TRACKS[t].days.includes(dayOf(ds))) return null;
-  if (light && (t === 'dante' || t === 'summa')) return null;
+  if (TRACKS[t].linear && !pace.linear) return null; // reading straight through is optional
+  if (light && (t === 'dante' || t === 'summa' || t === 'study')) return null;
   const b = ids.map(id => B[id]).find(x => !x.paused && x.pos < x.total);
   if (!b) return null;
-  let n = t === 'summa' ? pace.summa : t === 'dante' ? pace.dante : SCRIPTURE.includes(t) ? (pace[t] ?? 1) : perDay(b, pace);
+  let n = t === 'summa' ? pace.summa : t === 'dante' ? pace.dante : SCRIPTURE.includes(t) ? (pace[t] ?? 1) : t === 'study' ? (pace.study ?? 1) : perDay(b, pace);
   // a target is a "finish by": it can raise the day's portion, never lower it
   if (b.target && b.target >= ds) n = Math.max(n, Math.ceil((b.total - b.pos) / Math.max(1, scheduledBetween(t, ds, b.target))));
   if (light && t === 'main') n = Math.max(1, Math.round(n / 2));

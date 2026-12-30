@@ -101,7 +101,16 @@
 <section class="band panel rd" id="sec-read" data-panel="reading" role="tabpanel" aria-labelledby="tab-reading" hidden><div class="wrap">
   <div class="rd-head">
     <div>
-      <h2 id="rdh">Today's reading</h2>
+      <h2>Scripture with the Church</h2>
+      <p class="mut" id="rh-sum"></p>
+    </div>
+  </div>
+  <p class="mut lede">Scripture prayed, contemplated and studied, so that it can be handed on: <i>contemplata aliis tradere</i>. The Hours and the day's readings set the rhythm; lectio divina goes slowly with a short passage.</p>
+  <ol class="rh-list" id="rh-list"></ol>
+
+  <div class="rd-head h3gap">
+    <div>
+      <h2 id="rdh">Books for today</h2>
       <p class="mut" id="rd-sum"></p>
     </div>
     <button type="button" class="btn ghost sm" id="rd-light" aria-pressed="false" title="Halve the main book and rest the slow tracks today">Light day</button>
@@ -109,6 +118,22 @@
   <ol class="rd-today" id="rd-today"></ol>
   <div class="rd-week" id="rd-week" role="group" aria-label="Reading over the last two weeks"></div>
   <p class="mut small">Missed a day? Nothing piles up. Each day's portion comes from where you are, so the plan simply moves.</p>
+
+  <div class="nb">
+    <div class="rd-head"><div><h2>Preacher's Notebook</h2><p class="mut" id="nb-count"></p></div><input id="nb-q" type="search" placeholder="Search the notebook" aria-label="Search the notebook"></div>
+    <p class="mut">Tradition says St. Dominic carried the Gospel of Matthew and the letters of St. Paul everywhere, stopping to pray over them and talk about them. Keep here the connections, questions and short reflections that come from lectio and study, and how you would explain each to someone who doesn't know Christ.</p>
+    <details class="rd-more"><summary>Add a note</summary>
+      <div class="fg">
+        <label class="f">Passage<input id="nb-passage" placeholder="e.g. Romans 8:28" autocomplete="off"></label>
+        <label class="f">From<select id="nb-kind"><option value="study">Study</option><option value="mass">The Mass readings</option><option value="lectio">Lectio</option><option value="note">Other</option></select></label>
+      </div>
+      <label class="f">The insight, connection or question<textarea id="nb-insight" rows="2"></textarea></label>
+      <label class="f">How would I explain this to someone who doesn't know Christ?<textarea id="nb-tradere" rows="2"></textarea></label>
+      <p id="nb-err" class="err" role="alert"></p>
+      <button class="btn" id="nb-add" type="button">Add</button>
+    </details>
+    <ul class="nb-list" id="nb-list"></ul>
+  </div>
 
   <h3 class="h3gap">Timeline</h3>
   <p class="mut" id="tl-sub"></p>
@@ -133,6 +158,8 @@
     <div>
       <h3 class="h3gap">Pace</h3>
       <div class="fg pace">
+        <label class="f">Study, chapters a session<input id="pc-study" type="number" min="1" max="10"></label>
+        <label class="chk" data-wide><input type="checkbox" id="pc-linear"> Also read the Bible straight through (Gospels, Letters, Old Testament)</label>
         <label class="f">Gospels, chapters a day<input id="pc-scripture" type="number" min="1" max="20"></label>
         <label class="f">Letters, chapters a day<input id="pc-epistles" type="number" min="1" max="20"></label>
         <label class="f">Old Testament, chapters a day<input id="pc-ot" type="number" min="1" max="20"></label>
@@ -274,6 +301,32 @@
     <p id="bk-err" class="err" role="alert"></p>
     <div class="act"><div><button class="btn ghost sm" id="bk-up" type="button">Move earlier</button><button class="btn ghost sm" id="bk-down" type="button">Move later</button></div><div><button class="btn warn sm" id="bk-remove" type="button">Remove</button><button class="btn sm" id="bk-save" type="button">Save</button></div></div>
   </details>
+</div>
+</dialog>
+
+<dialog id="lx" aria-labelledby="lx-k">
+<div class="dc lx">
+  <div class="bk-top"><div><p class="mut small" id="lx-n"></p><h2 id="lx-k"></h2></div><button class="p-x" id="lx-close" type="button">Close</button></div>
+  <div class="lx-bar" aria-hidden="true"><i id="lx-bar"></i></div>
+  <p class="lx-psg" id="lx-psg"></p>
+  <p class="lx-p" id="lx-p"></p>
+  <div id="lx-pick">
+    <div class="lx-chips">
+      <button type="button" class="btn ghost sm" data-psg="Today's Gospel">Today's Gospel</button>
+      <button type="button" class="btn ghost sm" data-psg="Today's first reading">Today's first reading</button>
+      <button type="button" class="btn ghost sm" data-psg="paul" id="lx-paul">St. Paul</button>
+    </div>
+    <p class="small"><a id="lx-gospel" href="#" target="_blank" rel="noopener">Open today's readings</a> <span class="mut">(both readings are on the same page)</span><a id="lx-first" href="#" hidden></a></p>
+    <label class="f">Passage<input id="lx-text" placeholder="e.g. John 15:1–11" autocomplete="off"></label>
+  </div>
+  <label class="f" id="lx-f"><textarea id="lx-in" rows="3"></textarea></label>
+  <div class="lx-rest" id="lx-rest">
+    <div class="lx-ring" id="lx-ring"><span id="lx-left"></span></div>
+    <div><label class="f">Minutes of silence<select id="lx-min"><option>2</option><option selected>4</option><option>6</option><option>10</option></select></label>
+    <button type="button" class="btn ghost sm" id="lx-go">Begin the silence</button></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="lx-dir"> Also bring this to spiritual direction</label>
+  <div class="act"><button class="btn ghost" id="lx-back" type="button">Back</button><button class="btn" id="lx-next" type="button">Next</button></div>
 </div>
 </dialog>
 

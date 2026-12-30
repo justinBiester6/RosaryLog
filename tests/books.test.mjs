@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { books, order, assign, project, label, TRACKS } from '../js/books.js';
 
-const pace = { main: 8, devotional: 5, dante: 1, summa: 2 };
+const pace = { main: 8, devotional: 5, dante: 1, summa: 2, linear: true };
 
 test('labels for named units', () => {
   const B = books({});
@@ -48,6 +48,14 @@ test('the Old Testament has all its books, and its pace can change', () => {
   assert.equal(assign('ot', O.ot, B, { ...pace, ot: 3 }, '2027-01-05').n, 3);
 });
 
+test('reading straight through is off unless chosen; study runs Tuesdays and Thursdays', () => {
+  const B = books({}), O = order({}, B), p = { ...pace, linear: false };
+  assert.equal(assign('scripture', O.scripture, B, p, '2027-01-05'), null);
+  assert.equal(assign('study', O.study, B, p, '2027-01-05').id, 'aq-john'); // a Tuesday
+  assert.equal(assign('study', O.study, B, p, '2027-01-06'), null);
+  assert.equal(label(B['aq-john'], 0, 1), 'John 1');
+});
+
 test('a light day halves the main book and rests the slow tracks', () => {
   const B = books({}), O = order({}, B);
   assert.equal(assign('main', O.main, B, pace, '2027-01-05', true).n, 4);
@@ -61,7 +69,7 @@ test('projection finishes books in order', () => {
   assert.equal(P.whycath.start, '2027-01-26');
   assert.equal(P.gospels.end, '2027-04-27'); // 117 chapters
   assert.ok(P.summa.end > '2031-01-01');
-  assert.ok(Object.keys(TRACKS).length === 7);
+  assert.ok(Object.keys(TRACKS).length === 8);
   assert.equal(P.paul.start, '2027-01-01'); // the letters run alongside the Gospels
   assert.equal(P.revelation.end, '2027-05-23'); // 87 + 34 + 22 chapters
   assert.equal(P.genesis.start, '2027-01-01');

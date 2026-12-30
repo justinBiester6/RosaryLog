@@ -14,7 +14,7 @@ export const st = {
   direction: { meetings: [], items: [] },       // meta/direction
   days: [],                                     // meta/days
   prefs: {},                                    // meta/prefs
-  reading: {}, readLog: [], readNotes: [],      // meta/reading, meta/reading-log, meta/reading-notes
+  reading: {}, readLog: [], readNotes: [], notebook: [], // + meta/notebook      // meta/reading, meta/reading-log, meta/reading-notes
 };
 
 const hooks = new Set();
