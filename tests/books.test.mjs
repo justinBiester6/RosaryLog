@@ -40,6 +40,14 @@ test('a saved order cannot put a book in another track', () => {
   assert.deepEqual(O.epistles, ['paul', 'letters', 'revelation']);
 });
 
+test('the Old Testament has all its books, and its pace can change', () => {
+  const B = books({}), O = order({}, B);
+  assert.equal(O.ot.reduce((n, id) => n + B[id].total, 0), 1068);
+  assert.equal(label(B.minor, 13, 14), 'Hosea 14');
+  assert.equal(label(B.minor, 14, 15), 'Joel 1');
+  assert.equal(assign('ot', O.ot, B, { ...pace, ot: 3 }, '2027-01-05').n, 3);
+});
+
 test('a light day halves the main book and rests the slow tracks', () => {
   const B = books({}), O = order({}, B);
   assert.equal(assign('main', O.main, B, pace, '2027-01-05', true).n, 4);

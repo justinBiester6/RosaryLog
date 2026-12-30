@@ -14,7 +14,7 @@ import { feast } from './feasts.js';
 const R = () => st.reading || {};
 const LOG = () => st.readLog || [];
 const NOTES = () => st.readNotes || [];
-export const pace = () => ({ main: 8, devotional: 5, dante: 1, summa: 2, ...(R().pace || {}) });
+export const pace = () => ({ scripture: 1, epistles: 1, ot: 1, main: 8, devotional: 5, dante: 1, summa: 2, ...(R().pace || {}) });
 let openId = null;
 /* a date, with the year when it isn't this year */
 const niceD = ds => parse(ds).toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(ds.slice(0, 4) !== today().slice(0, 4) ? { year: 'numeric' } : {}) });
@@ -95,7 +95,7 @@ export function renderReading() {
   renderLibrary(B, O);
   renderNotes(B);
   const pc = pace();
-  for (const k of ['main', 'devotional', 'dante', 'summa']) if (document.activeElement !== $('pc-' + k)) $('pc-' + k).value = pc[k];
+  for (const k of ['scripture', 'epistles', 'ot', 'main', 'devotional', 'dante', 'summa']) if (document.activeElement !== $('pc-' + k)) $('pc-' + k).value = pc[k];
   renderMilestones();
   if (openId && $('bk').open) fillBook(openId);
 }
@@ -223,7 +223,7 @@ export function bindReading() {
     await saveR({ ...R(), light: on ? today() : '' });
     toast(on ? 'A lighter day: half the main book, and the slow tracks rest' : 'Back to the usual plan');
   });
-  for (const k of ['main', 'devotional', 'dante', 'summa']) $('pc-' + k).addEventListener('change', async () => {
+  for (const k of ['scripture', 'epistles', 'ot', 'main', 'devotional', 'dante', 'summa']) $('pc-' + k).addEventListener('change', async () => {
     const v = Math.round(+$('pc-' + k).value);
     if (!(v >= 1 && v <= 200) || !st.db) return;
     await saveR({ ...R(), pace: { ...pace(), [k]: v } });
