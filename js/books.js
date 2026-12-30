@@ -73,6 +73,8 @@ export const CATALOG = [
     why: 'Letters from a senior devil to his nephew Wormwood: temptation seen from the wrong side.', how: 'One letter a day; they are short.', watch: 'Small distractions in prayer: Screwtape knows them well.', ask: 'Which letter describes me most uncomfortably?' },
   { id: 'divorce', title: 'The Great Divorce', author: 'C. S. Lewis', group: 'C. S. Lewis Signature Classics', track: 'main', unit: 'page', total: 150,
     why: 'A bus ride from a grey town to the edge of heaven, and the reasons people give for not staying.', how: 'Read it in a week or two; it is a single dream.', watch: 'What each ghost refuses to give up.', ask: 'What would I have to let go of to stay?' },
+  { id: 'loves', title: 'The Four Loves', author: 'C. S. Lewis', group: 'C. S. Lewis Signature Classics', track: 'main', unit: 'page', total: 190,
+    why: 'Affection, friendship, eros and charity: the four loves, and how the first three need the last. Helpful for anyone weighing celibacy, friendship and common life.', how: 'A chapter at a sitting; the chapter on friendship rewards a second reading.', watch: 'How each natural love goes wrong when it tries to be a god.', ask: 'Which of my friendships help me love God more freely?' },
   { id: 'pain', title: 'The Problem of Pain', author: 'C. S. Lewis', group: 'C. S. Lewis Signature Classics', track: 'main', unit: 'page', total: 170,
     why: 'Lewis\u2019s reasoned account of suffering, written years before his own grief.', how: 'Read beside A Grief Observed.', watch: 'Where argument helps and where it stops.', ask: 'How do I want to be with people who suffer?' },
   { id: 'miracles', title: 'Miracles', author: 'C. S. Lewis', group: 'C. S. Lewis Signature Classics', track: 'main', unit: 'page', total: 300,
@@ -96,7 +98,7 @@ export const CATALOG = [
 export const DEFAULT_ORDER = {
   scripture: ['gospels'],
   devotional: ['imitation', 'devout'],
-  main: ['dumbox', 'whycath', 'treasure', 'lifedominic', 'spiritdominic', 'tongue', 'mere', 'screwtape', 'divorce', 'pain', 'grief', 'miracles', 'abolition', 'lifeofchrist', 'priest', 'city'],
+  main: ['dumbox', 'whycath', 'treasure', 'lifedominic', 'spiritdominic', 'tongue', 'mere', 'screwtape', 'divorce', 'loves', 'pain', 'grief', 'miracles', 'abolition', 'lifeofchrist', 'priest', 'city'],
   dante: ['dante'],
   summa: ['summa'],
 };
