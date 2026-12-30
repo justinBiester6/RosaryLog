@@ -20,7 +20,8 @@ const NAMED = {
 
 /* tracks run side by side; each reads one book at a time, in order */
 export const TRACKS = {
-  scripture: { name: 'New Testament', days: [0, 1, 2, 3, 4, 5, 6], note: 'A chapter a day' },
+  scripture: { name: 'Gospels', days: [0, 1, 2, 3, 4, 5, 6], note: 'A chapter a day' },
+  epistles: { name: 'Letters', days: [0, 1, 2, 3, 4, 5, 6], note: 'A chapter a day, alongside the Gospels' },
   ot: { name: 'Old Testament', days: [0, 1, 2, 3, 4, 5, 6], note: 'A chapter a day, beginning with the great callings' },
   devotional: { name: 'Devotional', days: [0, 1, 2, 3, 4, 5, 6], note: 'A short, slow portion a day' },
   main: { name: 'Main book', days: [0, 1, 2, 3, 4, 5, 6], note: 'Pages a day, one book at a time' },
@@ -36,17 +37,17 @@ export const CATALOG = [
     how: 'One chapter, slowly. Read it once straight through, then again looking for one line to carry through the day (lectio divina).',
     watch: 'How Jesus calls people: what they leave, what he asks, how they answer.',
     ask: 'Which call in the Gospels do I hear most clearly as addressed to me, and why?' },
-  { id: 'paul', title: 'The Letters of St. Paul', author: 'Scripture', track: 'scripture', unit: 'chapter', total: 87, named: 'paul', per: 1,
+  { id: 'paul', title: 'The Letters of St. Paul', author: 'Scripture', track: 'epistles', unit: 'chapter', total: 87, named: 'paul', per: 1,
     why: 'The first great Christian preacher, writing to the churches he founded. St. Thomas Aquinas wrote commentaries on every one of these letters.',
     how: 'A chapter a day. Before each letter, read a short introduction: who it was written to and why.',
     watch: 'How Paul speaks of his own calling, and of grace working through weakness (2 Corinthians 12).',
     ask: 'What does Paul\u2019s zeal for preaching stir in me?' },
-  { id: 'letters', title: 'Hebrews and the Catholic Letters', author: 'Scripture', track: 'scripture', unit: 'chapter', total: 34, named: 'letters', per: 1,
+  { id: 'letters', title: 'Hebrews and the Catholic Letters', author: 'Scripture', track: 'epistles', unit: 'chapter', total: 34, named: 'letters', per: 1,
     why: 'Hebrews presents Christ as the great high priest; James, Peter, John and Jude write about faith lived out.',
     how: 'A chapter a day. Read Hebrews slowly; it is dense with the Old Testament.',
     watch: 'What Hebrews says about priesthood and sacrifice.',
     ask: 'What does it mean to share in Christ\u2019s priesthood?' },
-  { id: 'revelation', title: 'Revelation', author: 'Scripture', track: 'scripture', unit: 'chapter', total: 22, named: 'revelation', per: 1,
+  { id: 'revelation', title: 'Revelation', author: 'Scripture', track: 'epistles', unit: 'chapter', total: 22, named: 'revelation', per: 1,
     why: 'The book of the Lamb and of heaven\u2019s worship; the Church reads it at Mass in the last weeks of the year and in the Easter season.',
     how: 'Read it as worship and hope more than as a code. A good study Bible\u2019s notes help.',
     watch: 'The heavenly liturgy in chapters 4\u20135 and its echoes in the Mass.',
@@ -160,7 +161,8 @@ export const CATALOG = [
 ];
 
 export const DEFAULT_ORDER = {
-  scripture: ['gospels', 'paul', 'letters', 'revelation'],
+  scripture: ['gospels'],
+  epistles: ['paul', 'letters', 'revelation'],
   ot: ['genesis', 'exodus', 'samuel1', 'jonah', 'wisdom', 'isaiah', 'jeremiah', 'psalms'],
   devotional: ['imitation', 'devout'],
   main: ['dumbox', 'whycath', 'treasure', 'lifedominic', 'spiritdominic', 'tongue', 'mere', 'screwtape', 'divorce', 'loves', 'pain', 'grief', 'miracles', 'abolition', 'lifeofchrist', 'priest', 'city'],
@@ -178,7 +180,7 @@ export function books(R) {
 export function order(R, B) {
   const o = {};
   for (const t of Object.keys(TRACKS)) {
-    const ids = (R?.order?.[t] || DEFAULT_ORDER[t] || []).filter(id => B[id]);
+    const ids = (R?.order?.[t] || DEFAULT_ORDER[t] || []).filter(id => B[id] && B[id].track === t);
     for (const b of Object.values(B)) if (b.track === t && !ids.includes(b.id)) ids.push(b.id);
     o[t] = ids;
   }

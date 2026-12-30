@@ -34,6 +34,12 @@ test('a target raises the pace but never lowers it', () => {
   assert.equal(assign('main', O.main, C, pace, '2027-01-02').n, 8);
 });
 
+test('a saved order cannot put a book in another track', () => {
+  const B = books({}), O = order({ order: { scripture: ['paul', 'gospels'] } }, B);
+  assert.deepEqual(O.scripture, ['gospels']);
+  assert.deepEqual(O.epistles, ['paul', 'letters', 'revelation']);
+});
+
 test('a light day halves the main book and rests the slow tracks', () => {
   const B = books({}), O = order({}, B);
   assert.equal(assign('main', O.main, B, pace, '2027-01-05', true).n, 4);
@@ -47,7 +53,8 @@ test('projection finishes books in order', () => {
   assert.equal(P.whycath.start, '2027-01-26');
   assert.equal(P.gospels.end, '2027-04-27'); // 117 chapters
   assert.ok(P.summa.end > '2031-01-01');
-  assert.ok(Object.keys(TRACKS).length === 6);
-  assert.equal(P.paul.start, '2027-04-28'); // the letters follow the Gospels and Acts
+  assert.ok(Object.keys(TRACKS).length === 7);
+  assert.equal(P.paul.start, '2027-01-01'); // the letters run alongside the Gospels
+  assert.equal(P.revelation.end, '2027-05-23'); // 87 + 34 + 22 chapters
   assert.equal(P.genesis.start, '2027-01-01');
 });
