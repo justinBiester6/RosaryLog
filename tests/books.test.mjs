@@ -1,0 +1,48 @@
+// Run: node --test tests/*.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { books, order, assign, project, label, TRACKS } from '../js/books.js';
+
+const pace = { main: 8, devotional: 5, dante: 1, summa: 2 };
+
+test('labels for named units', () => {
+  const B = books({});
+  assert.equal(label(B.gospels, 28, 29), 'Mark 1');
+  assert.equal(label(B.imitation, 96, 97), 'Book IV, ch. 1');
+  assert.equal(label(B.dante, 34, 35), 'Purgatorio 1');
+  assert.equal(label(B.summa, 119, 121), 'I-II, q. 1 – I-II, q. 2');
+  assert.equal(label(B.dumbox, 40, 48), 'pp. 41–48');
+});
+
+test('a day assigns one book per track, in order', () => {
+  const B = books({}), O = order({}, B);
+  const a = assign('main', O.main, B, pace, '2027-01-05');
+  assert.equal(a.id, 'dumbox'); assert.equal(a.n, 8);
+  assert.equal(assign('summa', O.summa, B, pace, '2027-01-05'), null); // a Tuesday
+  assert.equal(assign('summa', O.summa, B, pace, '2027-01-09').n, 2);  // a Saturday
+  B.dumbox.pos = B.dumbox.total;
+  assert.equal(assign('main', O.main, B, pace, '2027-01-05').id, 'whycath');
+});
+
+test('a target raises the pace but never lowers it', () => {
+  const B = books({ books: { dumbox: { target: '2027-01-11', pos: 0 } } }), O = order({}, B);
+  assert.equal(assign('main', O.main, B, pace, '2027-01-02').n, 20); // 200 pages over 10 days
+  const C = books({ books: { dumbox: { target: '2027-12-31' } } });
+  assert.equal(assign('main', O.main, C, pace, '2027-01-02').n, 8);
+});
+
+test('a light day halves the main book and rests the slow tracks', () => {
+  const B = books({}), O = order({}, B);
+  assert.equal(assign('main', O.main, B, pace, '2027-01-05', true).n, 4);
+  assert.equal(assign('summa', O.summa, B, pace, '2027-01-09', true), null);
+});
+
+test('projection finishes books in order', () => {
+  const B = books({}), O = order({}, B), P = project(B, O, pace, '2027-01-01');
+  assert.equal(P.dumbox.start, '2027-01-01');
+  assert.equal(P.dumbox.end, '2027-01-25'); // 200 pages at 8 a day
+  assert.equal(P.whycath.start, '2027-01-26');
+  assert.equal(P.gospels.end, '2027-04-27'); // 117 chapters
+  assert.ok(P.summa.end > '2031-01-01');
+  assert.ok(Object.keys(TRACKS).length === 5);
+});

@@ -6,7 +6,7 @@ It runs as a [Claude artifact](https://claude.ai): a static page whose entries a
 
 ## Features
 
-The page has five tabs (Calendar, Discernment, Patterns, Map, Entries), each with its own link (`#calendar`, `#discern`, `#patterns`, `#map`, `#entries`). Almost everything can be tapped: the header figures, the legend (to pick out one set of mysteries on the calendar), every hour, arc and Mass tick on the prayer clock, every cell of the focus-by-stress grid, every insight bar and week, each place on the map, novena dots and kept days. Each opens the day it stands for or lists the matching entries, with a chip to clear the filter.
+The page has six tabs (Calendar, Discernment, Reading, Patterns, Map, Entries), each with its own link (`#calendar`, `#discern`, `#reading`, `#patterns`, `#map`, `#entries`). Almost everything can be tapped: the header figures, the legend (to pick out one set of mysteries on the calendar), every hour, arc and Mass tick on the prayer clock, every cell of the focus-by-stress grid, every insight bar and week, each place on the map, novena dots and kept days. Each opens the day it stands for or lists the matching entries, with a chip to clear the filter.
 
 - **Pray the rosary**: a drawn rosary you move through bead by bead (tap, or the space and arrow keys), with each mystery's Scripture passage and fruit, the traditional prayers, an optional intention, and a timer. When you finish, the log form opens already filled in. Also opens at `#pray`.
 - **Bead calendar**: one bead per day, coloured by the mysteries prayed. Tap a bead for the day card: what you prayed, the day's feast, any novena, with Edit and Add, and the arrow keys to step through days.
@@ -19,13 +19,14 @@ The page has five tabs (Calendar, Discernment, Patterns, Map, Entries), each wit
 - **Places and churches**: rename or merge places across every entry; keep a list of churches; set a usual Mass church that changes over time (say, a campus parish in term and a home parish in summer) without rewriting past entries.
 - **Discernment**: a notebook for spiritual direction (things to bring up, gathered by hand or from a rosary you flag in the log form; a plain summary of prayer since the last meeting; meetings with a line to remember and the next date), days to keep (patrons, sacrament anniversaries, dates ahead, with a countdown in the header), and an optional calendar of the Order of Preachers. It gathers material for a director; it does not score a vocation.
 - **Dominican opening**: guided prayer can begin the Dominican way (℣. O Lord, open my lips…) in place of the Creed.
+- **Reading**: a daily plan across five tracks (Scripture, a devotional book, a main book, Dante on Sundays and Wednesdays, the Summa on Saturdays), drawn from a catalogue of classics in `js/books.js`. Each day's portion is worked out from where you are, so missed days never pile up; a light day halves the main book and rests the slow tracks; a finish-by date can raise a pace but never lower it. A timeline projects every book with milestones, each book has a short guide (why, how, what to watch for, a question to pray with that can go to the direction notebook), page counts can be corrected for your edition, and saved lines collect in one place.
 - **Theme**: Auto (follows the system), Light or Dark, chosen at the foot of the page and kept on that device.
 - **Copy as text**: the whole log back in a compact one-line-per-day format.
 - **Back up and import**: download a JSON backup or a CSV for spreadsheets; import a backup, or paste lines written in the one-line format (`9/1: sorrowful, 11:30-45 pm, chapel (adoration), focus 4/5, stress 1/5, mass 5:15 pm`) and check a preview before anything is added. Imports can be undone.
 
 ## Privacy
 
-This repository holds only code. Entries, places, towns and churches are stored per user in the artifact database (`entries/*`, `meta/places`, `meta/settings`, `meta/devotions`, `meta/direction`, `meta/days`, `meta/prefs`), with rules that let only the owner read or write them. Never commit an export of your log here.
+This repository holds only code. Entries, places, towns and churches are stored per user in the artifact database (`entries/*`, `meta/places`, `meta/settings`, `meta/devotions`, `meta/direction`, `meta/days`, `meta/prefs`, `meta/reading`, `meta/reading-log`, `meta/reading-notes`), with rules that let only the owner read or write them. Never commit an export of your log here.
 
 ## Layout
 

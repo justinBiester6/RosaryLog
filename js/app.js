@@ -9,6 +9,7 @@ import { initPray } from './pray.js';
 import { renderClock, renderStress } from './charts.js';
 import { initIO } from './io.js';
 import { initTabs, goTab, onTab } from './tabs.js';
+import { renderReading, bindReading, headerReading } from './reading.js';
 import { feast } from './feasts.js';
 import { initDay, openDay } from './day.js';
 import { renderDiscern, bindDiscern, headerLine, keptOn, applyPrefs } from './discern.js';
@@ -36,9 +37,9 @@ function render() {
   const L = list(), now = new Date(), td = iso(now), byDate = {};
   L.forEach(e => (byDate[e.date] ??= []).push(e));
   const sug = suggest(now);
-  const fe = feast(td), dv = activeOn(td).map(d => `${d.name}, day ${dayOf(d, td)} of ${d.days}`), hdl = headerLine();
+  const fe = feast(td), dv = activeOn(td).map(d => `${d.name}, day ${dayOf(d, td)} of ${d.days}`), hdl = headerLine(), hrd = headerReading();
   $('today').innerHTML = `${esc(now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }))} · ${esc(season(now))} · <b>${esc(M[sug][0])} mysteries</b> today`
-    + [fe && [fe.name + (fe.kind ? ` · ${fe.kind}` : ''), `data-day="${td}"`], ...dv.map(x => [x, 'data-go="tab:calendar"']), hdl && [hdl, 'data-go="tab:discern"']]
+    + [fe && [fe.name + (fe.kind ? ` · ${fe.kind}` : ''), `data-day="${td}"`], ...dv.map(x => [x, 'data-go="tab:calendar"']), hdl && [hdl, 'data-go="tab:discern"'], hrd && [hrd, 'data-go="tab:reading"']]
       .filter(Boolean).map(([x, a]) => `<button type="button" class="feast" ${a}>${esc(x)}</button>`).join('');
   $('add').textContent = byDate[td] ? 'Log another rosary' : "Log today's rosary";
   $('empty').hidden = !(st.ready && !L.length);
@@ -49,6 +50,7 @@ function render() {
   renderStress(L);
   renderDevotions();
   renderDiscern();
+  renderReading();
   if (!L.length) return;
 
   /* figures */
@@ -360,6 +362,7 @@ initTabs();
 onTab(name => { if (name === 'calendar') { const cw = $('calwrap'); cw.scrollLeft = cw.scrollWidth; } });
 bindDevotions();
 bindDiscern();
+bindReading();
 onChange(render);
 render();
 loadGeo();
@@ -376,6 +379,9 @@ loadGeo();
     changed();
   }, () => {});
   const meta = (path, set) => st.db.doc(path).onSnapshot(x => { set(x.exists ? x.data() : null); changed(); }, () => {});
+  meta('meta/reading', d => { st.reading = d ? { ...d } : {}; });
+  meta('meta/reading-log', d => { st.readLog = [...(d?.log || [])]; });
+  meta('meta/reading-notes', d => { st.readNotes = [...(d?.notes || [])]; });
   meta('meta/prefs', d => { st.prefs = { ...(d || {}) }; applyPrefs(); });
   meta('meta/days', d => { st.days = (d?.list || []).map(x => ({ ...x })); });
   meta('meta/direction', d => { st.direction = { meetings: (d?.meetings || []).map(x => ({ ...x })), items: (d?.items || []).map(x => ({ ...x })) }; });

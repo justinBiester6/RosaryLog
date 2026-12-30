@@ -21,6 +21,11 @@ async function saveDoc(path, next, key, prev) {
 }
 const saveDir = next => saveDoc('meta/direction', next, 'direction', D());
 const saveDays = next => saveDoc('meta/days', next, 'days', st.days || []);
+/* Add a line to the list of things to bring to direction (used by the reading guide). */
+export async function addDirectionItem(text) {
+  const d = D();
+  return saveDir({ ...d, items: [...(d.items || []), { id: Date.now().toString(36), text, added: today(), done: null }] });
+}
 export const savePrefs = patch => saveDoc('meta/prefs', { ...(st.prefs || {}), ...patch }, 'prefs', st.prefs || {});
 export function applyPrefs() { useOrderCalendar(st.prefs?.orderCalendar); }
 

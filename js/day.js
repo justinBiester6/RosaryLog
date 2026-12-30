@@ -6,6 +6,7 @@ import { st, list, churchOf, onChange } from './state.js';
 import { feast } from './feasts.js';
 import { activeOn, dayOf } from './devotions.js';
 import { keptOn } from './discern.js';
+import { readOn } from './reading.js';
 
 let cur = null, openForm, mnameF;
 
@@ -30,6 +31,8 @@ function show(ds) {
     ].filter(Boolean);
     return `<article class="dc-e"><h3><span class="dots">${(e.mysteries || []).map(m => `<i class="dot" style="--c:${mcolor(m)}"></i>`).join('')}</span>${esc(mnameF(e))}</h3><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><button class="btn ghost sm" type="button" data-dce="${esc(e.id)}">Edit</button></article>`;
   }).join('') : `<p class="mut">${ds > td ? 'This day is still ahead.' : 'No rosary logged for this day.'}</p>`;
+  const rd = readOn(ds);
+  if (rd.length) $('dc-body').innerHTML += `<article class="dc-e"><h3>Reading</h3><ul class="dc-rd">${rd.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>`;
   $('dc-add').hidden = ds > td;
   $('dc-add').textContent = es.length ? 'Log another for this day' : 'Log a rosary for this day';
   $('dc-next').disabled = ds >= td;

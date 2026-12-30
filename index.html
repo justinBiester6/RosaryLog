@@ -30,6 +30,7 @@
 <nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist" id="tabs">
   <button role="tab" type="button" id="tab-calendar" data-tab="calendar" aria-controls="sec-cal" aria-selected="true">Calendar</button>
   <button role="tab" type="button" id="tab-discern" data-tab="discern" aria-controls="sec-disc" aria-selected="false" tabindex="-1">Discernment</button>
+  <button role="tab" type="button" id="tab-reading" data-tab="reading" aria-controls="sec-read" aria-selected="false" tabindex="-1">Reading</button>
   <button role="tab" type="button" id="tab-patterns" data-tab="patterns" aria-controls="sec-when sec-ins" aria-selected="false" tabindex="-1">Patterns</button>
   <button role="tab" type="button" id="tab-map" data-tab="map" aria-controls="sec-map" aria-selected="false" tabindex="-1">Map</button>
   <button role="tab" type="button" id="tab-entries" data-tab="entries" aria-controls="sec-log" aria-selected="false" tabindex="-1">Entries</button>
@@ -93,6 +94,61 @@
       <h3 class="h3gap">Order of Preachers</h3>
       <label class="chk"><input type="checkbox" id="op-cal"> Show the Order's saints and feasts: St. Dominic, St. Thomas Aquinas, St. Catherine of Siena, St. Martin de Porres and others</label>
       <p class="mut small">Guided prayer also offers the Dominican way of beginning the rosary.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band panel rd" id="sec-read" data-panel="reading" role="tabpanel" aria-labelledby="tab-reading" hidden><div class="wrap">
+  <div class="rd-head">
+    <div>
+      <h2 id="rdh">Today's reading</h2>
+      <p class="mut" id="rd-sum"></p>
+    </div>
+    <button type="button" class="btn ghost sm" id="rd-light" aria-pressed="false" title="Halve the main book and rest the slow tracks today">Light day</button>
+  </div>
+  <ol class="rd-today" id="rd-today"></ol>
+  <div class="rd-week" id="rd-week" role="group" aria-label="Reading over the last two weeks"></div>
+  <p class="mut small">Missed a day? Nothing piles up. Each day's portion comes from where you are, so the plan simply moves.</p>
+
+  <h3 class="h3gap">Timeline</h3>
+  <p class="mut" id="tl-sub"></p>
+  <div class="tl"><div class="tl-rows" id="tl-rows" aria-hidden="true"></div><div class="tlwrap scroll" id="tlwrap"><svg id="tl" role="group" aria-label="Reading timeline"></svg></div></div>
+
+  <div class="two rd-two">
+    <div>
+      <h3 class="h3gap">The books</h3>
+      <p class="mut small">Tap a book for a short guide, to correct its length for your edition, set your place or a date to finish by, move it earlier or later, or save a line.</p>
+      <div id="rd-lib"></div>
+      <details class="rd-more"><summary>Add a book</summary>
+        <div class="fg">
+          <label class="f" data-wide>Title<input id="ab-title" autocomplete="off"></label>
+          <label class="f">Author<input id="ab-author" autocomplete="off"></label>
+          <label class="f">Pages<input id="ab-pages" type="number" min="1"></label>
+          <label class="f">Track<select id="ab-track"><option value="main">Main book</option><option value="devotional">Devotional</option><option value="scripture">Scripture</option></select></label>
+        </div>
+        <p id="ab-err" class="err" role="alert"></p>
+        <button class="btn" id="ab-add" type="button">Add</button>
+      </details>
+    </div>
+    <div>
+      <h3 class="h3gap">Pace</h3>
+      <div class="fg pace">
+        <label class="f">Main book, pages a day<input id="pc-main" type="number" min="1" max="200"></label>
+        <label class="f">Devotional book, pages a day<input id="pc-devotional" type="number" min="1" max="200"></label>
+        <label class="f">Dante, cantos a sitting<input id="pc-dante" type="number" min="1" max="10"></label>
+        <label class="f">Summa, questions each Saturday<input id="pc-summa" type="number" min="1" max="20"></label>
+      </div>
+      <h3 class="h3gap">Lines worth keeping</h3>
+      <ul class="rd-notes" id="rd-notes"></ul>
+      <details class="rd-more"><summary>Milestones on the timeline</summary>
+        <ul id="ms-list" class="kl"></ul>
+        <div class="fg">
+          <label class="f" data-wide>Name<input id="ms-name" autocomplete="off"></label>
+          <label class="f">Month<input id="ms-month" type="month"></label>
+        </div>
+        <button class="btn ghost sm" id="ms-add" type="button">Add milestone</button>
+        <p class="mut small">One-time days from Discernment, and St. Thomas and St. Dominic when the Order's calendar is on, appear too.</p>
+      </details>
     </div>
   </div>
 </div></section>
@@ -193,6 +249,28 @@
   </div>
   <div id="dc-body" aria-live="polite"></div>
   <div class="act"><button class="btn ghost" id="dc-close" type="button">Close</button><button class="btn" id="dc-add" type="button">Log a rosary for this day</button></div>
+</div>
+</dialog>
+
+<dialog id="bk" aria-labelledby="bk-h">
+<div class="dc">
+  <div class="bk-top"><div><h2 id="bk-h"></h2><p class="mut" id="bk-by"></p></div><button class="p-x" id="bk-close" type="button">Close</button></div>
+  <p class="bk-prog" id="bk-prog"></p>
+  <dl class="bk-guide" id="bk-guide"></dl>
+  <button type="button" class="btn ghost sm" id="bk-ask">Bring this question to spiritual direction</button>
+  <h3 class="h3gap">Save a line</h3>
+  <div class="inl"><input id="bk-line" aria-label="A line from this book" placeholder="A line worth keeping" autocomplete="off"><button class="btn ghost sm" id="bk-keep" type="button">Save</button></div>
+  <ul class="rd-notes" id="bk-notes"></ul>
+  <details class="rd-more"><summary>Your copy and your place</summary>
+    <div class="fg">
+      <label class="f">Length, in <span id="bk-unit">pages</span><input id="bk-total" type="number" min="1"></label>
+      <label class="f">Read so far<input id="bk-pos" type="number" min="0"></label>
+      <label class="f">Finish by (optional)<input id="bk-target" type="date"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="bk-paused"> Set aside for now (the next book starts)</label>
+    <p id="bk-err" class="err" role="alert"></p>
+    <div class="act"><div><button class="btn ghost sm" id="bk-up" type="button">Move earlier</button><button class="btn ghost sm" id="bk-down" type="button">Move later</button></div><div><button class="btn warn sm" id="bk-remove" type="button">Remove</button><button class="btn sm" id="bk-save" type="button">Save</button></div></div>
+  </details>
 </div>
 </dialog>
 
