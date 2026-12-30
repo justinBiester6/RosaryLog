@@ -8,11 +8,20 @@ const GOSPELS = parts([['Matthew', 28], ['Mark', 16], ['Luke', 24], ['John', 21]
 const IMITATION = parts([['Book I, ch.', 25], ['Book II, ch.', 12], ['Book III, ch.', 59], ['Book IV, ch.', 18]]);
 const DANTE = parts([['Inferno', 34], ['Purgatorio', 33], ['Paradiso', 33]]);
 const SUMMA = parts([['I, q.', 119], ['I-II, q.', 114], ['II-II, q.', 189], ['III, q.', 90]]);
-const NAMED = { gospels: GOSPELS, imitation: IMITATION, dante: DANTE, summa: SUMMA };
+const PAUL = parts([['Romans', 16], ['1 Corinthians', 16], ['2 Corinthians', 13], ['Galatians', 6], ['Ephesians', 6], ['Philippians', 4], ['Colossians', 4], ['1 Thessalonians', 5], ['2 Thessalonians', 3], ['1 Timothy', 6], ['2 Timothy', 4], ['Titus', 3], ['Philemon', 1]]);
+const LETTERS = parts([['Hebrews', 13], ['James', 5], ['1 Peter', 5], ['2 Peter', 3], ['1 John', 5], ['2 John', 1], ['3 John', 1], ['Jude', 1]]);
+const one = (name, n) => parts([[name, n]]);
+const NAMED = {
+  gospels: GOSPELS, paul: PAUL, letters: LETTERS, revelation: one('Revelation', 22),
+  genesis: one('Genesis', 50), exodus: one('Exodus', 40), samuel1: one('1 Samuel', 31), jonah: one('Jonah', 4),
+  wisdom: one('Wisdom', 19), isaiah: one('Isaiah', 66), jeremiah: one('Jeremiah', 52), psalms: one('Psalm', 150),
+  imitation: IMITATION, dante: DANTE, summa: SUMMA,
+};
 
 /* tracks run side by side; each reads one book at a time, in order */
 export const TRACKS = {
-  scripture: { name: 'Scripture', days: [0, 1, 2, 3, 4, 5, 6], note: 'A chapter a day' },
+  scripture: { name: 'New Testament', days: [0, 1, 2, 3, 4, 5, 6], note: 'A chapter a day' },
+  ot: { name: 'Old Testament', days: [0, 1, 2, 3, 4, 5, 6], note: 'A chapter a day, beginning with the great callings' },
   devotional: { name: 'Devotional', days: [0, 1, 2, 3, 4, 5, 6], note: 'A short, slow portion a day' },
   main: { name: 'Main book', days: [0, 1, 2, 3, 4, 5, 6], note: 'Pages a day, one book at a time' },
   dante: { name: 'Poetry', days: [0, 3], note: 'A canto on Sundays and Wednesdays' },
@@ -22,11 +31,66 @@ export const TRACKS = {
 const MIN = { chapter: 5, ichapter: 4, page: 1.5, canto: 12, question: 15 };
 
 export const CATALOG = [
-  { id: 'gospels', title: 'The Bible: the Gospels and Acts', author: 'Scripture', track: 'scripture', unit: 'chapter', total: 117, named: 'gospels', per: 1,
+  { id: 'gospels', title: 'The Gospels and Acts', author: 'Scripture', track: 'scripture', unit: 'chapter', total: 117, named: 'gospels', per: 1,
     why: 'The Order of Preachers exists to preach the Word; the Gospels and Acts come first. Acts shows the first preachers at work.',
     how: 'One chapter, slowly. Read it once straight through, then again looking for one line to carry through the day (lectio divina).',
     watch: 'How Jesus calls people: what they leave, what he asks, how they answer.',
     ask: 'Which call in the Gospels do I hear most clearly as addressed to me, and why?' },
+  { id: 'paul', title: 'The Letters of St. Paul', author: 'Scripture', track: 'scripture', unit: 'chapter', total: 87, named: 'paul', per: 1,
+    why: 'The first great Christian preacher, writing to the churches he founded. St. Thomas Aquinas wrote commentaries on every one of these letters.',
+    how: 'A chapter a day. Before each letter, read a short introduction: who it was written to and why.',
+    watch: 'How Paul speaks of his own calling, and of grace working through weakness (2 Corinthians 12).',
+    ask: 'What does Paul\u2019s zeal for preaching stir in me?' },
+  { id: 'letters', title: 'Hebrews and the Catholic Letters', author: 'Scripture', track: 'scripture', unit: 'chapter', total: 34, named: 'letters', per: 1,
+    why: 'Hebrews presents Christ as the great high priest; James, Peter, John and Jude write about faith lived out.',
+    how: 'A chapter a day. Read Hebrews slowly; it is dense with the Old Testament.',
+    watch: 'What Hebrews says about priesthood and sacrifice.',
+    ask: 'What does it mean to share in Christ\u2019s priesthood?' },
+  { id: 'revelation', title: 'Revelation', author: 'Scripture', track: 'scripture', unit: 'chapter', total: 22, named: 'revelation', per: 1,
+    why: 'The book of the Lamb and of heaven\u2019s worship; the Church reads it at Mass in the last weeks of the year and in the Easter season.',
+    how: 'Read it as worship and hope more than as a code. A good study Bible\u2019s notes help.',
+    watch: 'The heavenly liturgy in chapters 4\u20135 and its echoes in the Mass.',
+    ask: 'How does the Mass change when I see it as joining heaven\u2019s worship?' },
+  { id: 'genesis', title: 'Genesis', author: 'Scripture', track: 'ot', unit: 'chapter', total: 50, named: 'genesis', per: 1,
+    why: 'Creation, the fall and the patriarchs. Abraham\u2019s call to leave his homeland (chapter 12) is the first great vocation story.',
+    how: 'A chapter a day, as story. Note each time God calls and someone answers.',
+    watch: 'Promise and covenant, from Abraham to Joseph.',
+    ask: 'What has God asked me to leave, and what has he promised?' },
+  { id: 'exodus', title: 'Exodus', author: 'Scripture', track: 'ot', unit: 'chapter', total: 40, named: 'exodus', per: 1,
+    why: 'Moses\u2019 call at the burning bush (chapter 3), the Passover and the covenant at Sinai: the pattern behind the Eucharist.',
+    how: 'A chapter a day. The building instructions near the end can be read more lightly.',
+    watch: 'Moses\u2019 objections to his call, and God\u2019s answers.',
+    ask: 'Which of Moses\u2019 objections sound like mine?' },
+  { id: 'samuel1', title: '1 Samuel', author: 'Scripture', track: 'ot', unit: 'chapter', total: 31, named: 'samuel1', per: 1,
+    why: 'The boy Samuel hears his name in the night and answers \u201cSpeak, for your servant is listening\u201d (chapter 3), with Eli\u2019s help in recognizing the voice.',
+    how: 'A chapter a day; it reads like a novel, through Saul and the young David.',
+    watch: 'The role of a mentor in hearing God\u2019s call.',
+    ask: 'Who are the people helping me recognize God\u2019s voice?' },
+  { id: 'jonah', title: 'Jonah', author: 'Scripture', track: 'ot', unit: 'chapter', total: 4, named: 'jonah', per: 1,
+    why: 'The reluctant preacher: sent to Nineveh, he runs the other way. A short book for an Order of Preachers.',
+    how: 'Four short chapters; you could read it in one sitting, but a chapter a day lets it sink in.',
+    watch: 'God\u2019s mercy toward everyone, including the preacher.',
+    ask: 'Where am I tempted to run from what God asks?' },
+  { id: 'wisdom', title: 'Wisdom', author: 'Scripture', track: 'ot', unit: 'chapter', total: 19, named: 'wisdom', per: 1,
+    why: 'Praise of wisdom as God\u2019s gift, with Solomon\u2019s prayer for wisdom (chapter 9). A deuterocanonical book.',
+    how: 'A chapter a day; read chapter 9 as your own prayer before study.',
+    watch: 'Wisdom as something received in prayer, not only learned.',
+    ask: 'Do I ask for wisdom before I study?' },
+  { id: 'isaiah', title: 'Isaiah', author: 'Scripture', track: 'ot', unit: 'chapter', total: 66, named: 'isaiah', per: 1,
+    why: 'The prophet of the Messiah. In chapter 6 he sees the Lord and answers \u201cHere I am; send me.\u201d The servant songs point to the Passion.',
+    how: 'A chapter a day. It is long and varied; mark the passages you know from Advent and Holy Week.',
+    watch: 'The suffering servant (chapters 52\u201353).',
+    ask: 'Could I say \u201cHere I am; send me\u201d today?' },
+  { id: 'jeremiah', title: 'Jeremiah', author: 'Scripture', track: 'ot', unit: 'chapter', total: 52, named: 'jeremiah', per: 1,
+    why: 'Called before he was born (chapter 1), he protests that he is too young. A prophet who suffered for preaching.',
+    how: 'A chapter a day. His personal laments are some of the most honest prayers in Scripture.',
+    watch: 'The new covenant written on the heart (chapter 31).',
+    ask: 'Do I think I am too young, or not ready, for what God might ask?' },
+  { id: 'psalms', title: 'The Psalms', author: 'Scripture', track: 'ot', unit: 'chapter', total: 150, named: 'psalms', per: 1,
+    why: 'The prayer book of Israel and of the Church: the heart of the Liturgy of the Hours that Dominicans pray in choir.',
+    how: 'One psalm a day, prayed aloud if you can. Note which ones you return to.',
+    watch: 'Every human emotion brought honestly before God.',
+    ask: 'Which psalm is my prayer right now?' },
   { id: 'imitation', title: 'The Imitation of Christ', author: 'Thomas à Kempis', track: 'devotional', unit: 'ichapter', total: 114, named: 'imitation', per: 1,
     why: 'Short chapters on humility, interior life and the Eucharist; a classic first book of the spiritual life for religious and laity alike.',
     how: 'One chapter a day as a meditation, not as information. Book IV is on Holy Communion: good reading near your Confirmation.',
@@ -96,7 +160,8 @@ export const CATALOG = [
 ];
 
 export const DEFAULT_ORDER = {
-  scripture: ['gospels'],
+  scripture: ['gospels', 'paul', 'letters', 'revelation'],
+  ot: ['genesis', 'exodus', 'samuel1', 'jonah', 'wisdom', 'isaiah', 'jeremiah', 'psalms'],
   devotional: ['imitation', 'devout'],
   main: ['dumbox', 'whycath', 'treasure', 'lifedominic', 'spiritdominic', 'tongue', 'mere', 'screwtape', 'divorce', 'loves', 'pain', 'grief', 'miracles', 'abolition', 'lifeofchrist', 'priest', 'city'],
   dante: ['dante'],

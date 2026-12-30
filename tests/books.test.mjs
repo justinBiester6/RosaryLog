@@ -7,6 +7,9 @@ const pace = { main: 8, devotional: 5, dante: 1, summa: 2 };
 
 test('labels for named units', () => {
   const B = books({});
+  assert.equal(label(B.paul, 16, 17), '1 Corinthians 1');
+  assert.equal(label(B.psalms, 22, 23), 'Psalm 23');
+  assert.equal(label(B.letters, 33, 34), 'Jude 1');
   assert.equal(label(B.gospels, 28, 29), 'Mark 1');
   assert.equal(label(B.imitation, 96, 97), 'Book IV, ch. 1');
   assert.equal(label(B.dante, 34, 35), 'Purgatorio 1');
@@ -44,5 +47,7 @@ test('projection finishes books in order', () => {
   assert.equal(P.whycath.start, '2027-01-26');
   assert.equal(P.gospels.end, '2027-04-27'); // 117 chapters
   assert.ok(P.summa.end > '2031-01-01');
-  assert.ok(Object.keys(TRACKS).length === 5);
+  assert.ok(Object.keys(TRACKS).length === 6);
+  assert.equal(P.paul.start, '2027-04-28'); // the letters follow the Gospels and Acts
+  assert.equal(P.genesis.start, '2027-01-01');
 });
